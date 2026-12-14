@@ -11,8 +11,8 @@ html.ai-page{scroll-behavior:smooth;scroll-padding-top:84px}
 .ai-header-in{max-width:1240px;margin:0 auto;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .ai-brand{display:flex;align-items:center;gap:10px;min-width:0}
 .ai-brand img{display:block;flex:none}
-.ai-nav{display:flex;align-items:center;gap:6px}
-.ai-nav a{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:9px 12px;border-radius:10px;border:1px solid transparent;transition:all .2s ease;white-space:nowrap}
+.ai-nav{display:flex;align-items:center;gap:4px}
+.ai-nav a{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:8px 10px;border-radius:10px;border:1px solid transparent;transition:all .2s ease;white-space:nowrap}
 .ai-nav a:hover{color:var(--ink);background:var(--bg-2)}
 .ai-nav a[aria-current="page"]{color:var(--accent-strong);background:var(--accent-soft);border-color:rgba(30,111,255,.18)}
 .ai-header-cta{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:#fff;background:var(--accent-strong);padding:11px 14px;border-radius:12px;white-space:nowrap;transition:all .2s ease}

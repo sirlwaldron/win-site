@@ -1,18 +1,30 @@
 /* =========== Site controller ===========
-   One-page site with five sections (home, services, work, pricing, contact).
-   Sections are addressable by hash (#pricing) and work with the browser Back button. */
+   One-page site with eight sections (home, websites, ai, business-profile, reviews, crm, work, contact).
+   Sections are addressable by hash (#websites, #ai, etc.) and work with the browser Back button. */
 const STRIPE_PUBLISHABLE_KEY = 'pk_live_51TRFGw2KV2wDniiLUGyRNOGh4WgTJS7Rm0oJSZnJJXmpS96esQNoxfDkdcIyUPPR4GVlFWLq74rJpwCuOwXAacCT00t3lXrUtk'; // publishable key: safe to ship
 const CONTACT_EMAIL_TO = 'waldronhq@gmail.com';
 const CONTACT_FORM_ENDPOINT = 'https://formspree.io/f/xaeebgpy';
 
-const SLUGS = ['home','services','work','pricing','contact'];
+const SLUGS = ['home','websites','ai','business-profile','reviews','crm','work','contact'];
 const PLAN_NAMES = {
-  Starter: 'Starter Build',
-  Growth: 'Growth Build',
+  Starter: 'Starter Website Build',
+  Growth: 'Growth Website Build',
   BackendGrowth: 'Systems Build',
   HostingHandsOff: 'Hands-Off Hosting',
   HostingSmallBusiness: 'Small Business Hosting',
   HostingEcommerce: 'E-commerce / High Traffic Hosting',
+  AIStarter: 'AI Receptionist — Starter',
+  AIBusiness: 'AI Receptionist — Business',
+  AIGrowth: 'AI Receptionist — Growth',
+  GBPTuneup: 'Business Profile — Tune-Up',
+  GBPMonthly: 'Business Profile — Local SEO Monthly',
+  GBPMulti: 'Business Profile — Multi-Location',
+  ReviewsStarter: 'Reviews & Follow-Up — Starter',
+  ReviewsPro: 'Reviews & Follow-Up — Pro Engine',
+  CrmStarter: 'CRM Automation — Starter Pack',
+  CrmGrowth: 'CRM Automation — Full Ops Pack',
+  CrmCustom: 'CRM Automation — Custom Suite',
+  CrmRetainer: 'CRM Automation — Monitoring & Retainer',
 };
 
 const appEl = document.getElementById('app');
@@ -78,7 +90,9 @@ function applyChromeForPage(idx){
 
 function idxFromHash(){
   const h = location.hash.replace(/^#/, '').toLowerCase();
-  if (h === 'testimonials') return 2;
+  if (h === 'services' || h === 'pricing') return 1;
+  if (h === 'ai-services') return 2;
+  if (h === 'testimonials') return 6;
   return SLUGS.indexOf(h);
 }
 
@@ -283,7 +297,7 @@ function showCheckoutError(message){
   checkoutSub.append(a);
 }
 
-async function startEmbeddedCheckout(plan){
+async function startEmbeddedCheckout(plan, includeSetup){
   const token = checkoutToken;
   const stale = () => token !== checkoutToken;
   checkoutSub.textContent = 'Loading secure checkout…';
@@ -291,7 +305,7 @@ async function startEmbeddedCheckout(plan){
   const secretPromise = fetch('/api/create-embedded-checkout-session', {
     method: 'POST',
     headers: {'content-type':'application/json'},
-    body: JSON.stringify({ plan }),
+    body: JSON.stringify({ plan, includeSetup: Boolean(includeSetup), returnPath: '/' }),
   }).then(async res => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.clientSecret) throw new Error('session');
@@ -363,7 +377,7 @@ document.addEventListener('focusin', e => {
   }
 }
 
-// Links like /?topic=ai#contact or /?topic=ai-business#contact (from the AI Services page) preselect the matching plan option.
+// Links like /?topic=ai#contact or /?topic=ai-business#contact preselect the matching plan option.
 {
   const q = new URLSearchParams(location.search);
   const topic = q.get('topic');
@@ -372,6 +386,9 @@ document.addEventListener('focusin', e => {
     'ai-starter': /^AI Receptionist — Starter/,
     'ai-business': /^AI Receptionist — Business/,
     'ai-growth': /^AI Receptionist — Growth/,
+    'gbp': /^Business Profile — Local SEO/,
+    'reviews': /^Reviews & Follow-Up — Pro/,
+    'crm': /^CRM Automation — Full Ops/,
   };
   if (topic && TOPIC_MAP[topic]) {
     const sel = document.getElementById('f-plan');
@@ -380,6 +397,34 @@ document.addEventListener('focusin', e => {
     history.replaceState(null, '', location.pathname + location.hash);
   }
 }
+
+/* =========== Billing term toggles (AI Receptionist & Reviews) =========== */
+const TERM_CONFIG = {
+  ai: { waived: 'Setup fee waived (3+ mo term)', m2m: '+$299 one-time setup (month-to-month)' },
+  reviews: { waived: 'Setup fee waived (3+ mo term)', m2m: '+$149 one-time setup (month-to-month)' },
+};
+const termState = { ai: false, reviews: false };
+
+document.querySelectorAll('.term-toggle[data-term-group]').forEach(groupEl => {
+  const group = groupEl.dataset.termGroup;
+  const cfg = TERM_CONFIG[group];
+  if (!cfg) return;
+  const btns = groupEl.querySelectorAll('.term-btn[data-setup]');
+  const hints = document.querySelectorAll(`[data-setup-hint="${group}"]`);
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const withSetup = btn.dataset.setup === '1';
+      termState[group] = withSetup;
+      btns.forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const text = withSetup ? cfg.m2m : cfg.waived;
+      hints.forEach(el => { el.textContent = text; });
+    });
+  });
+});
 
 /* =========== Triggers =========== */
 pgBtns.forEach(b => b.addEventListener('click', () => {
@@ -399,16 +444,34 @@ document.addEventListener('click', e => {
 document.querySelectorAll('.p-cta[data-plan]').forEach(el => {
   el.addEventListener('click', () => {
     const plan = el.dataset.plan;
-    if (plan && PLAN_NAMES[plan]) {
-      openCheckoutModal('Checkout: ' + PLAN_NAMES[plan]);
-      startEmbeddedCheckout(plan);
-    }
+    if (!plan || !PLAN_NAMES[plan]) return;
+    const group = el.dataset.termGroup;
+    const includeSetup = Boolean(group && termState[group]);
+    const suffix = group ? (includeSetup ? ' (Month-to-Month)' : ' (3+ Mo Term)') : '';
+    openCheckoutModal('Checkout: ' + PLAN_NAMES[plan] + suffix);
+    startEmbeddedCheckout(plan, includeSetup);
   });
 });
 
 document.querySelectorAll('[data-goto]').forEach(el => {
   el.addEventListener('click', () => {
-    goTo(parseInt(el.dataset.goto, 10));
+    const raw = (el.dataset.goto || '').trim().toLowerCase();
+    const bySlug = SLUGS.indexOf(raw);
+    const target = bySlug >= 0 ? bySlug : parseInt(raw, 10);
+    if (!Number.isNaN(target) && target >= 0) goTo(target);
+    setMobileMenuOpen(false);
+  });
+});
+
+document.querySelectorAll('[data-quote-plan]').forEach(el => {
+  el.addEventListener('click', () => {
+    const wanted = el.dataset.quotePlan;
+    const sel = document.getElementById('f-plan');
+    if (sel && wanted) {
+      const opt = Array.from(sel.options).find(o => o.value === wanted);
+      if (opt) sel.value = opt.value;
+    }
+    goTo(SLUGS.indexOf('contact'));
     setMobileMenuOpen(false);
   });
 });
@@ -421,7 +484,7 @@ document.querySelector('.skip-link')?.addEventListener('click', e => {
 
 /* =========== Keyboard =========== */
 // Scrolling keys (arrows up/down, Page Up/Down, Space) are left alone so long sections scroll natively.
-// 1-5 jump to a section; Left/Right step through sections.
+// 1-8 jump to a section; Left/Right step through sections.
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (checkoutIsOpen()) { closeCheckoutModal(); return; }
@@ -432,7 +495,7 @@ window.addEventListener('keydown', e => {
   if (checkoutIsOpen()) return;
   const t = e.target;
   if (t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
-  if (/^[1-5]$/.test(e.key)) { goTo(parseInt(e.key,10)-1); return; }
+  if (/^[1-8]$/.test(e.key)) { goTo(parseInt(e.key,10)-1); return; }
   if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(t.closest && t.closest('.pricing-grid,.care-grid'))) {
     e.preventDefault();
     goTo(current + (e.key === 'ArrowRight' ? 1 : -1));
@@ -462,7 +525,7 @@ function buildEmailBody(data){
   ].join('\n');
 }
 function mailtoLink(data){
-  const subject = encodeURIComponent(`New website inquiry: ${data.biz || data.name || 'WIN'}`);
+  const subject = encodeURIComponent(`New WaldronHQ inquiry: ${data.biz || data.name || 'WIN'}`);
   return `mailto:${CONTACT_EMAIL_TO}?subject=${subject}&body=${encodeURIComponent(buildEmailBody(data))}`;
 }
 

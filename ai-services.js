@@ -116,7 +116,7 @@
     const secretPromise = fetch('/api/create-embedded-checkout-session', {
       method: 'POST',
       headers: {'content-type':'application/json'},
-      body: JSON.stringify({ plan, includeSetup }),
+      body: JSON.stringify({ plan, includeSetup, returnPath: '/ai-services' }),
     }).then(async res => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.clientSecret) throw new Error('session');
