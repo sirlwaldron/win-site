@@ -7,15 +7,80 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-// Plan key -> [env var name, fallback price ID].
-// Stripe price IDs are public identifiers (not secrets), so fallbacks are safe to keep in code.
+// Plan catalog: env var name takes priority; optional fallbackPriceId or inline fallbackPriceData keeps checkout working out of the box.
 const PLANS = {
-  Starter: ['STRIPE_PRICE_BUILD_STARTER_ONETIME'],
-  Growth: ['STRIPE_PRICE_BUILD_GROWTH_ONETIME'],
-  BackendGrowth: ['STRIPE_PRICE_BACKEND_GROWTH_ONETIME'],
-  HostingHandsOff: ['STRIPE_PRICE_HOSTING_HANDSOFF_MONTHLY', 'price_1TUqlB2KV2wDniiLT5X8j83D'],
-  HostingSmallBusiness: ['STRIPE_PRICE_HOSTING_SMALLBUSINESS_MONTHLY', 'price_1TUqlC2KV2wDniiLZp48cWw3'],
-  HostingEcommerce: ['STRIPE_PRICE_HOSTING_ECOMMERCE_MONTHLY', 'price_1TUqwL2KV2wDniiLoboCts6d'],
+  Starter: { env: 'STRIPE_PRICE_BUILD_STARTER_ONETIME' },
+  Growth: { env: 'STRIPE_PRICE_BUILD_GROWTH_ONETIME' },
+  BackendGrowth: { env: 'STRIPE_PRICE_BACKEND_GROWTH_ONETIME' },
+  HostingHandsOff: {
+    env: 'STRIPE_PRICE_HOSTING_HANDSOFF_MONTHLY',
+    fallbackPriceId: 'price_1TUqlB2KV2wDniiLT5X8j83D',
+  },
+  HostingSmallBusiness: {
+    env: 'STRIPE_PRICE_HOSTING_SMALLBUSINESS_MONTHLY',
+    fallbackPriceId: 'price_1TUqlC2KV2wDniiLZp48cWw3',
+  },
+  HostingEcommerce: {
+    env: 'STRIPE_PRICE_HOSTING_ECOMMERCE_MONTHLY',
+    fallbackPriceId: 'price_1TUqwL2KV2wDniiLoboCts6d',
+  },
+  AIStarter: {
+    env: 'STRIPE_PRICE_AI_STARTER_MONTHLY',
+    returnPath: '/ai-services',
+    subscription: true,
+    allowSetupFee: true,
+    fallbackPriceData: {
+      currency: 'usd',
+      unit_amount: 12900,
+      recurring: { interval: 'month' },
+      product_data: {
+        name: 'AI Receptionist — Starter',
+        description: '24/7 AI call answering, FAQs, message & lead summaries by text and email, urgent-call transfer, 1 business number, 250 call minutes/month included ($0.40/min overage).',
+      },
+    },
+  },
+  AIBusiness: {
+    env: 'STRIPE_PRICE_AI_BUSINESS_MONTHLY',
+    returnPath: '/ai-services',
+    subscription: true,
+    allowSetupFee: true,
+    fallbackPriceData: {
+      currency: 'usd',
+      unit_amount: 24900,
+      recurring: { interval: 'month' },
+      product_data: {
+        name: 'AI Receptionist — Business',
+        description: 'Everything in Starter plus Google Calendar/Calendly booking, structured lead capture, optional call recordings & transcripts, script adjustments, 750 call minutes/month included ($0.40/min overage).',
+      },
+    },
+  },
+  AIGrowth: {
+    env: 'STRIPE_PRICE_AI_GROWTH_MONTHLY',
+    returnPath: '/ai-services',
+    subscription: true,
+    allowSetupFee: true,
+    fallbackPriceData: {
+      currency: 'usd',
+      unit_amount: 37900,
+      recurring: { interval: 'month' },
+      product_data: {
+        name: 'AI Receptionist — Growth',
+        description: 'Everything in Business plus up to 3 numbers or locations, custom routing & call-flow setup, 2,000 call minutes/month included ($0.40/min overage).',
+      },
+    },
+  },
+};
+
+const AI_SETUP_FEE = {
+  env: 'STRIPE_PRICE_AI_SETUP_ONETIME',
+  fallbackPriceData: {
+    currency: 'usd',
+    unit_amount: 29900,
+    product_data: {
+      name: 'AI Receptionist — One-Time Setup',
+      description: 'Discovery call, script writing, receptionist build & testing, and call-forwarding setup (month-to-month option; waived with 3+ month commitment).',
+    },
+  },
 };
 
 // return_url is built from this fixed allowlist, never from request headers or env vars.
@@ -42,10 +107,11 @@ module.exports = async function handler(req, res) {
   if (!isSameOrigin(req)) return json(res, 403, { error: 'Forbidden' });
 
   // Reading req.body throws on malformed JSON, which is the caller's mistake (400), not a server fault.
-  let plan;
+  let plan, includeSetup = false;
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     plan = body && body.plan;
+    includeSetup = Boolean(body && body.includeSetup);
   } catch (e) {
     return json(res, 400, { error: 'Invalid request' });
   }
@@ -54,24 +120,46 @@ module.exports = async function handler(req, res) {
 
   try {
     const secretKey = process.env.STRIPE_SECRET_KEY;
-    const priceId = process.env[cfg[0]] || cfg[1];
-    if (!secretKey || !priceId) throw new Error('Checkout is not configured for plan ' + plan);
+    if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not configured');
 
     const stripe = new Stripe(secretKey, { apiVersion: '2026-04-22.dahlia' });
     const appUrl = RETURN_ORIGINS.includes(req.headers.origin) ? req.headers.origin : DEFAULT_RETURN_ORIGIN;
+    const returnPath = cfg.returnPath || '/';
 
-    // Recurring prices must use subscription mode; one-time prices use payment mode.
-    const price = await stripe.prices.retrieve(priceId);
-    const isSubscription = !!price.recurring;
+    const priceId = (process.env[cfg.env] || '').trim() || cfg.fallbackPriceId || '';
+    let isSubscription;
+    const lineItems = [];
+
+    if (priceId) {
+      const price = await stripe.prices.retrieve(priceId);
+      isSubscription = Boolean(price.recurring);
+      lineItems.push({ price: priceId, quantity: 1 });
+    } else if (cfg.fallbackPriceData) {
+      isSubscription = Boolean(cfg.subscription || cfg.fallbackPriceData.recurring);
+      lineItems.push({ price_data: cfg.fallbackPriceData, quantity: 1 });
+    } else {
+      throw new Error('Checkout is not configured for plan ' + plan);
+    }
+
+    const withSetup = Boolean(cfg.allowSetupFee && includeSetup);
+    if (withSetup) {
+      const setupPriceId = (process.env[AI_SETUP_FEE.env] || '').trim();
+      lineItems.push(setupPriceId ? { price: setupPriceId, quantity: 1 } : { price_data: AI_SETUP_FEE.fallbackPriceData, quantity: 1 });
+    }
+
+    const commitment = cfg.allowSetupFee ? (withSetup ? 'month_to_month' : '3mo_setup_waived') : 'standard';
+    const submitMessage = cfg.allowSetupFee && !withSetup
+      ? 'Setup fee ($299) waived with a 3-month minimum term. By paying, you agree to our [Terms of Service](https://waldronhq.com/terms).'
+      : 'By paying, you agree to our [Terms of Service](https://waldronhq.com/terms).';
 
     const session = await stripe.checkout.sessions.create({
       ui_mode: 'embedded_page',
       mode: isSubscription ? 'subscription' : 'payment',
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: lineItems,
       // Card payments finish in place (the page shows a thank-you panel); only redirect-based methods use return_url.
       redirect_on_completion: 'if_required',
-      return_url: `${appUrl}/?checkout=complete&session_id={CHECKOUT_SESSION_ID}`,
-      custom_text: { submit: { message: 'By paying, you agree to our [Terms of Service](https://waldronhq.com/terms).' } },
+      return_url: `${appUrl}${returnPath}?checkout=complete&session_id={CHECKOUT_SESSION_ID}`,
+      custom_text: { submit: { message: submitMessage } },
       custom_fields: [
         {
           key: 'businessname',
@@ -80,8 +168,8 @@ module.exports = async function handler(req, res) {
         },
       ],
       phone_number_collection: { enabled: true },
-      ...(isSubscription ? {} : { customer_creation: 'always' }),
-      metadata: { plan },
+      ...(isSubscription ? { subscription_data: { metadata: { plan, commitment } } } : { customer_creation: 'always' }),
+      metadata: { plan, commitment },
     });
 
     return json(res, 200, { clientSecret: session.client_secret });

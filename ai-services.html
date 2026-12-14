@@ -186,7 +186,11 @@
       <div class="services-head">
         <div class="eyebrow eyebrow-center">Pricing and details</div>
         <h2 id="price-h">Straight answers, up front.</h2>
-        <p>Like everything we do, pricing is clear before you commit.</p>
+        <p>Like everything we do, pricing is clear before you commit. Subscribe online or ask for a custom written quote.</p>
+      </div>
+      <div class="ai-term-toggle" role="group" aria-label="Billing commitment">
+        <button class="term-btn active" type="button" data-setup="0" aria-pressed="true">3+ month term <span class="term-pill">Setup waived</span></button>
+        <button class="term-btn" type="button" data-setup="1" aria-pressed="false">Month-to-month <span class="term-pill term-pill-muted">+$299 setup</span></button>
       </div>
       <div class="plan-grid">
         <article class="plan">
@@ -201,7 +205,9 @@
             <li>Urgent-call transfer to your number</li>
             <li>1 business number</li>
           </ul>
-          <a class="p-cta plan-cta" href="/?topic=ai-starter#contact">Get a quote for Starter</a>
+          <button class="p-cta plan-cta" type="button" data-ai-plan="AIStarter">Get Started</button>
+          <p class="plan-setup-hint" data-setup-hint>Setup fee waived (3+ mo term)</p>
+          <a class="plan-quote-link" href="/?topic=ai-starter#contact">Need a custom quote?</a>
         </article>
         <article class="plan plan-featured">
           <span class="plan-flag">Good fit for busy front desks</span>
@@ -216,7 +222,9 @@
             <li>Optional call recordings and transcripts</li>
             <li>Script adjustments as your business changes</li>
           </ul>
-          <a class="p-cta plan-cta plan-cta-primary" href="/?topic=ai-business#contact">Get a quote for Business</a>
+          <button class="p-cta plan-cta plan-cta-primary" type="button" data-ai-plan="AIBusiness">Get Started</button>
+          <p class="plan-setup-hint" data-setup-hint>Setup fee waived (3+ mo term)</p>
+          <a class="plan-quote-link" href="/?topic=ai-business#contact">Need a custom quote?</a>
         </article>
         <article class="plan">
           <h3>Growth</h3>
@@ -229,7 +237,9 @@
             <li>More detailed booking and routing rules</li>
             <li>Custom call-flow setup</li>
           </ul>
-          <a class="p-cta plan-cta" href="/?topic=ai-growth#contact">Get a quote for Growth</a>
+          <button class="p-cta plan-cta" type="button" data-ai-plan="AIGrowth">Get Started</button>
+          <p class="plan-setup-hint" data-setup-hint>Setup fee waived (3+ mo term)</p>
+          <a class="plan-quote-link" href="/?topic=ai-growth#contact">Need a custom quote?</a>
         </article>
       </div>
       <p class="plan-note"><b>One-time setup from $299, waived with a 3+ month commitment.</b> Setup covers your discovery call, writing and testing your receptionist, and call-forwarding setup. Prefer to stay flexible? Month-to-month is available with the setup fee. Minutes beyond your plan are $0.40 each.</p>
@@ -300,5 +310,29 @@
     <div>Building the web. One small business at a time.</div>
   </div>
 </footer>
+
+<!-- Embedded Stripe Checkout modal -->
+<div class="modal" id="checkoutModal" aria-hidden="true">
+  <div class="modal-backdrop" data-checkout-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" tabindex="-1">
+    <div class="modal-head">
+      <b id="checkoutTitle">Checkout</b>
+      <button class="modal-x" type="button" data-checkout-close="1" aria-label="Close checkout">✕</button>
+    </div>
+    <div id="checkoutBody">
+      <div class="modal-sub" id="checkoutSub" role="status">Secure checkout powered by Stripe.</div>
+      <div id="embeddedCheckout"></div>
+      <p class="modal-terms">Questions before paying? Email <a href="mailto:waldronhq@gmail.com">waldronhq@gmail.com</a> or review our <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+    </div>
+    <div id="checkoutDone" class="checkout-done" hidden>
+      <div class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+      <h3 id="checkoutDoneTitle">Thank you. Checkout is complete.</h3>
+      <p id="checkoutDoneText">Stripe will email your receipt. We’ll be in touch within 6 hours to kick off your AI receptionist setup.</p>
+      <button class="btn btn-primary" type="button" data-checkout-close="1">Back to AI Services</button>
+    </div>
+  </div>
+</div>
+
+<script src="/ai-services.js" defer></script>
 </body>
 </html>

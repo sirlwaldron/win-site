@@ -7,7 +7,7 @@ html.ai-page{scroll-behavior:smooth;scroll-padding-top:84px}
 #main:focus{outline:none}
 
 /* Header */
-.ai-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line-2)}
+.ai-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line-2)}
 .ai-header-in{max-width:1240px;margin:0 auto;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .ai-brand{display:flex;align-items:center;gap:10px;min-width:0}
 .ai-brand img{display:block;flex:none}
@@ -76,8 +76,28 @@ html.ai-page{scroll-behavior:smooth;scroll-padding-top:84px}
 
 
 /* Plans */
+.ai-term-toggle{
+  display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
+  max-width:520px;margin:0 auto 30px;padding:6px;
+  background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+}
+.term-btn{
+  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  font-size:13.5px;font-weight:600;padding:10px 14px;border-radius:10px;
+  transition:background .18s ease, color .18s ease, border-color .18s ease;
+}
+.term-btn:hover{color:var(--ink);background:var(--bg-2)}
+.term-btn.active{color:var(--ink);background:var(--accent-soft);border-color:rgba(30,111,255,.22)}
+.term-pill{
+  font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent-strong);background:#fff;border:1px solid rgba(30,111,255,.22);
+  padding:2px 7px;border-radius:999px;white-space:nowrap;
+}
+.term-pill-muted{color:var(--muted);border-color:var(--line)}
 .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch;max-width:1040px;margin:0 auto}
-.plan{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 26px 28px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.plan{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 26px 26px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .plan-featured{border:2px solid var(--accent);background:linear-gradient(180deg, rgba(30,111,255,.06), #fff 45%);box-shadow:0 30px 60px -24px rgba(30,111,255,.22), 0 2px 6px rgba(10,22,40,.06);padding-top:36px}
 @media (min-width:901px){.plan-featured{transform:translateY(-8px)}}
 .plan-flag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--accent-strong);color:#fff;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px}
@@ -93,9 +113,12 @@ html.ai-page{scroll-behavior:smooth;scroll-padding-top:84px}
 .plan-list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
 .plan-list li{position:relative;padding-left:26px;font-size:14.5px;line-height:1.5;color:var(--ink)}
 .plan-list li::before{content:"";position:absolute;left:2px;top:.35em;width:12px;height:7px;border-left:2.5px solid var(--accent-strong);border-bottom:2.5px solid var(--accent-strong);transform:rotate(-45deg)}
-.plan-cta{margin-top:24px}
+.plan-cta{margin-top:24px;width:100%}
 .plan-cta-primary{background:var(--accent-strong);color:#fff;border-color:var(--accent-strong)}
 .plan-cta-primary:hover{background:#155cdb;border-color:#155cdb;color:#fff}
+.plan-setup-hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.plan-quote-link{margin-top:6px;text-align:center;font-size:13px;font-weight:600;color:var(--accent-strong);text-decoration:underline;text-underline-offset:3px}
+.plan-quote-link:hover{color:var(--navy)}
 .plan-note{max-width:820px;margin:28px auto 0;text-align:center;font-size:15.5px;line-height:1.7}
 .plan-note b{color:var(--ink)}
 .plan-note a{color:var(--accent-strong);font-weight:600;text-decoration:underline;text-underline-offset:3px}

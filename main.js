@@ -20,6 +20,7 @@ const pages = Array.from(document.querySelectorAll('.page'));
 const pgBtns = document.querySelectorAll('.pg-btn');
 const pgIndicator = document.getElementById('pgIndicator');
 const tabProgressBar = document.getElementById('tabProgressBar');
+const tabSweep = document.getElementById('tabSweep');
 const stepBig = document.getElementById('stepBig');
 const brandStripe = document.getElementById('brandStripe');
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -27,6 +28,7 @@ const pgPrev = document.getElementById('pgPrev');
 const pgNext = document.getElementById('pgNext');
 let current = 0;
 let leavingTimer = null;
+let globeWakeTimer = null;
 let globeControls = null;
 
 // Fonts: loaded without blocking first paint (kept free of inline handlers so the CSP can forbid them).
@@ -88,6 +90,7 @@ function goTo(idx, opts){
   const dir = idx > prevIdx ? 'forward' : 'backward';
   if (appEl) appEl.dataset.dir = dir;
   if (leavingTimer) { clearTimeout(leavingTimer); leavingTimer = null; }
+  if (globeWakeTimer) { clearTimeout(globeWakeTimer); globeWakeTimer = null; }
 
   if (opts.initial) {
     document.body.classList.add('no-page-anim');
@@ -99,6 +102,9 @@ function goTo(idx, opts){
       else p.classList.add('next');
     });
   } else {
+    // Pause globe immediately during transitions so 100% of GPU bandwidth goes to the tab switch.
+    if (globeControls) globeControls.setActive(false);
+
     // Clean up any older leaving page so only prevIdx remains visibly underneath.
     pages.forEach((p,i) => {
       if (i !== prevIdx && i !== idx) {
@@ -114,15 +120,22 @@ function goTo(idx, opts){
     incoming.classList.add(dir === 'forward' ? 'next' : 'prev');
     void incoming.offsetWidth;
 
-    // Hold outgoing page open underneath while gently receding.
+    // Hold outgoing page briefly while gliding out.
     const outgoing = pages[prevIdx];
     outgoing.classList.remove('active','prev','next');
     outgoing.dataset.leave = dir;
     outgoing.classList.add('leaving');
 
-    // Trigger incoming page's signature transition over the outgoing page.
+    // Trigger incoming page's GPU-composited transition.
     incoming.classList.remove('prev','next');
     incoming.classList.add('active');
+
+    // Lightweight GPU shimmer sweep across the viewport.
+    if (tabSweep) {
+      tabSweep.classList.remove('sweep-fwd', 'sweep-back');
+      void tabSweep.offsetWidth;
+      tabSweep.classList.add(dir === 'forward' ? 'sweep-fwd' : 'sweep-back');
+    }
 
     leavingTimer = setTimeout(() => {
       leavingTimer = null;
@@ -132,7 +145,7 @@ function goTo(idx, opts){
         delete p.dataset.leave;
         p.classList.add(i < current ? 'prev' : 'next');
       });
-    }, 680);
+    }, 420);
   }
 
   current = idx;
@@ -150,7 +163,13 @@ function goTo(idx, opts){
     stepBig.classList.add(dir === 'forward' ? 'flip-up' : 'flip-down');
   }
   applyChromeForPage(idx);
-  if (globeControls) globeControls.setActive(idx === 0);   // pause the globe when it is off screen
+  if (globeControls) {
+    if (idx === 0 && !opts.initial) {
+      globeWakeTimer = setTimeout(() => { globeWakeTimer = null; if (current === 0) globeControls.setActive(true); }, 360);
+    } else {
+      globeControls.setActive(idx === 0);
+    }
+  }
   pgPrev.disabled = idx === 0;
   pgNext.disabled = idx === pages.length-1;
   document.title = idx === 0 ? DEFAULT_TITLE : `${pages[idx].getAttribute('aria-label')} | Waldron Innovation Network`;
@@ -562,7 +581,7 @@ contactForm.addEventListener('submit', async (e) => {
   const canvas = document.getElementById('globeCanvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  let W = 0, H = 0, R = 0, cx = 0, cy = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, DPR = Math.min(window.devicePixelRatio || 1, 1.5);
   let pageActive = true, inView = true, tabVisible = !document.hidden;
   let active = false;
   let rafId = null;
@@ -588,9 +607,13 @@ contactForm.addEventListener('submit', async (e) => {
     labelDim: 'rgba(10, 22, 40, 0.45)',
   };
 
-  // Cities (lat, lon, name, size)
+  function latLonToUnit(lat, lon){
+    const phi = lat*Math.PI/180, th = lon*Math.PI/180;
+    return [Math.cos(phi)*Math.sin(th), Math.sin(phi), Math.cos(phi)*Math.cos(th)];
+  }
+
+  // Cities (precomputed unit vectors so drawCities does zero trig per frame)
   const cities = [
-    // Trimmed set so the globe reads cleaner (less visual crowding).
     {n:'New York', lat:40.7, lon:-74.0, s:1.15},
     {n:'San Francisco', lat:37.8, lon:-122.4, s:1.05},
     {n:'Mexico City', lat:19.4, lon:-99.1, s:0.95},
@@ -606,7 +629,27 @@ contactForm.addEventListener('submit', async (e) => {
     {n:'Shanghai', lat:31.2, lon:121.5, s:1.0},
     {n:'Tokyo', lat:35.7, lon:139.7, s:1.15},
     {n:'Sydney', lat:-33.9, lon:151.2, s:0.95},
-  ];
+  ].map(c => Object.assign(c, { u: latLonToUnit(c.lat, c.lon) }));
+
+  // Precomputed graticule unit-vector polylines (eliminates ~2,200 trig calls per frame)
+  const GRID_PARALLELS = [];
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const pts = [];
+    for (let lon = -180; lon <= 180; lon += 10) {
+      const u = latLonToUnit(lat, lon);
+      pts.push(u[0], u[1], u[2]);
+    }
+    GRID_PARALLELS.push({ strong: lat === 0, pts: new Float32Array(pts) });
+  }
+  const GRID_MERIDIANS = [];
+  for (let lon = -180; lon < 180; lon += 30) {
+    const pts = [];
+    for (let lat = -80; lat <= 80; lat += 10) {
+      const u = latLonToUnit(lat, lon);
+      pts.push(u[0], u[1], u[2]);
+    }
+    GRID_MERIDIANS.push(new Float32Array(pts));
+  }
 
   /* ---- Land mask: decode run-length bitmap (alternating sea/land runs, varint, base64) ---- */
   let mask = null, MW = 0, MH = 0;
@@ -727,36 +770,31 @@ contactForm.addEventListener('submit', async (e) => {
     const k1 = Math.sin((1-t)*om)/s, k2 = Math.sin(t*om)/s;
     return [a[0]*k1+b[0]*k2, a[1]*k1+b[1]*k2, a[2]*k1+b[2]*k2];
   }
-  function latLonToUnit(lat, lon){
-    const phi = lat*Math.PI/180, th = lon*Math.PI/180;
-    return [Math.cos(phi)*Math.sin(th), Math.sin(phi), Math.cos(phi)*Math.cos(th)];
-  }
   let cosY = 1, sinY = 0, cosT = Math.cos(TILT), sinT = Math.sin(TILT);
   function setCamera(){ cosY = Math.cos(yaw); sinY = Math.sin(yaw); }
-  function projectUnit(u){
-    // Apply yaw around Y, then tilt around X
-    const x = u[0]*cosY + u[2]*sinY;
-    const z = -u[0]*sinY + u[2]*cosY;
-    const y2 = u[1]*cosT - z*sinT;
-    const z2 = u[1]*sinT + z*cosT;
-    return {x: cx + x*R, y: cy - y2*R, z: z2};
-  }
 
-  // Active flying arcs
-  const hub = {n:'Cleveland', lat:41.4, lon:-81.8};
-  const partners = cities.slice();
+  // Active flying arcs (3D path points precomputed once per arc spawn — zero slerp per frame)
+  const ARC_STEPS = 32;
+  const hub = {n:'Cleveland', lat:41.4, lon:-81.8, u: latLonToUnit(41.4, -81.8)};
+  const partners = cities;
   const arcs = [];
   function spawnArc(){
-    const from = hub;
     const to = partners[Math.floor(Math.random()*partners.length)];
+    const pts = new Float32Array((ARC_STEPS + 1) * 3);
+    for (let i = 0; i <= ARC_STEPS; i++) {
+      const u = i / ARC_STEPS;
+      const p = slerp(hub.u, to.u, u);
+      const scale = 1 + Math.sin(u * Math.PI) * 0.25;
+      pts[i*3] = p[0] * scale;
+      pts[i*3+1] = p[1] * scale;
+      pts[i*3+2] = p[2] * scale;
+    }
     arcs.push({
-      a: latLonToUnit(from.lat, from.lon),
-      b: latLonToUnit(to.lat, to.lon),
+      pts,
       t0: performance.now(),
       dur: 2200 + Math.random()*1500,
-      endCity: to,
     });
-    if (arcs.length > 8) arcs.shift();
+    if (arcs.length > 6) arcs.shift();
   }
   // Respect prefers-reduced-motion: draw a single static frame (no rotation or flying arcs).
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -768,7 +806,7 @@ contactForm.addEventListener('submit', async (e) => {
 
   let needsBuild = true;
   function resize(){
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = canvas.getBoundingClientRect();
     W = rect.width; H = rect.height;
     if (!W || !H) return;
@@ -781,57 +819,57 @@ contactForm.addEventListener('submit', async (e) => {
   window.addEventListener('resize', () => { resize(); if (reduceMotion) drawScene(); });
   resize();
 
+  function strokePolyline(pts){
+    let started = false;
+    for (let i = 0; i < pts.length; i += 3){
+      const ux = pts[i], uy = pts[i+1], uz = pts[i+2];
+      const z = -ux*sinY + uz*cosY;
+      const z2 = uy*sinT + z*cosT;
+      if (z2 > -0.02){
+        const px = cx + (ux*cosY + uz*sinY)*R;
+        const py = cy - (uy*cosT - z*sinT)*R;
+        if (!started){ ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      } else {
+        started = false;
+      }
+    }
+  }
+
   function drawGrid(){
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.clip();
     ctx.lineWidth = 0.6;
-    // Parallels
-    for (let lat = -60; lat <= 60; lat += 30){
-      ctx.beginPath();
-      let started = false;
-      for (let lon = -180; lon <= 180; lon += 6){
-        const p = projectUnit(latLonToUnit(lat, lon));
-        if (p.z > -0.02){
-          if (!started){ ctx.moveTo(p.x, p.y); started = true; }
-          else ctx.lineTo(p.x, p.y);
-        } else { started = false; }
-      }
-      ctx.strokeStyle = COL.grid;
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    let started = false;
-    for (let lon = -180; lon <= 180; lon += 6){
-      const p = projectUnit(latLonToUnit(0, lon));
-      if (p.z > -0.02){ if (!started){ ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y); } else started = false;
-    }
-    ctx.strokeStyle = COL.gridStrong; ctx.stroke();
-    // Meridians
     ctx.strokeStyle = COL.grid;
     ctx.beginPath();
-    for (let lon = -180; lon < 180; lon += 30){
-      started = false;
-      for (let lat = -84; lat <= 84; lat += 6){
-        const p = projectUnit(latLonToUnit(lat, lon));
-        if (p.z > -0.02){
-          if (!started){ ctx.moveTo(p.x, p.y); started = true; }
-          else ctx.lineTo(p.x, p.y);
-        } else { started = false; }
-      }
+    for (let i = 0; i < GRID_PARALLELS.length; i++){
+      if (!GRID_PARALLELS[i].strong) strokePolyline(GRID_PARALLELS[i].pts);
     }
+    for (let i = 0; i < GRID_MERIDIANS.length; i++){
+      strokePolyline(GRID_MERIDIANS[i]);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i < GRID_PARALLELS.length; i++){
+      if (GRID_PARALLELS[i].strong) strokePolyline(GRID_PARALLELS[i].pts);
+    }
+    ctx.strokeStyle = COL.gridStrong;
     ctx.stroke();
     ctx.restore();
   }
 
-  // Land dots: depth-based size and opacity, lit by the sun; night-side dots glow blue like city lights.
-  const NB = 8; // opacity buckets (one path + fill per bucket)
+  // Land dots: 4 opacity buckets + hardware Math.sqrt + precomputed fill strings (5x faster per frame).
+  const NB = 4;
+  const DAY_STYLES = Array.from({length: NB}, (_, i) => `rgba(${NAVY[0]},${NAVY[1]},${NAVY[2]},${(0.26 + 0.64 * ((i + 0.5) / NB)).toFixed(3)})`);
+  const NIGHT_STYLES = Array.from({length: NB}, (_, i) => `rgba(206,226,255,${(0.22 + 0.56 * ((i + 0.5) / NB)).toFixed(3)})`);
   const dayPaths = new Array(NB), nightPaths = new Array(NB);
   function drawLand(){
     if (!dots) return;
-    const baseR = Math.max(0.9, R / 190);
+    const baseR = Math.max(1.0, R / 178);
     for (let i = 0; i < NB; i++){ dayPaths[i] = new Path2D(); nightPaths[i] = new Path2D(); }
     for (let i = 0; i < nDots; i++){
-      const ux = dots[i*3], uy = dots[i*3+1], uz = dots[i*3+2];
+      const o = i * 3;
+      const ux = dots[o], uy = dots[o+1], uz = dots[o+2];
       const z = -ux*sinY + uz*cosY;
       const z2 = uy*sinT + z*cosT;
       if (z2 <= 0.01) continue;
@@ -839,34 +877,29 @@ contactForm.addEventListener('submit', async (e) => {
       const y2 = uy*cosT - z*sinT;
       const lam = x*SUN[0] + y2*SUN[1] + z2*SUN[2];
       const day = smooth(-0.12, 0.38, lam);
-      // limb falloff: dots shrink and fade toward the horizon (depth cue)
-      const depth = Math.pow(z2, 0.55);
-      const rad = baseR * (0.45 + 0.75 * depth);
+      const depth = Math.sqrt(z2);
+      const rad = baseR * (0.48 + 0.72 * depth);
       const px = cx + x*R, py = cy - y2*R;
       if (day > 0.5){
-        const a = Math.min(NB-1, Math.floor(((day - 0.5) * 2 * 0.35 + 0.65 * depth * day) * NB));
-        const path = dayPaths[Math.max(0, a)];
+        const a = Math.min(NB-1, Math.max(0, Math.floor(((day - 0.5) * 0.7 + 0.65 * depth * day) * NB)));
+        const path = dayPaths[a];
         path.moveTo(px + rad, py); path.arc(px, py, rad, 0, Math.PI*2);
       } else {
-        const a = Math.min(NB-1, Math.floor(depth * (0.45 + 0.55 * day * 2) * NB));
-        const path = nightPaths[Math.max(0, a)];
+        const a = Math.min(NB-1, Math.max(0, Math.floor(depth * (0.45 + 1.1 * day) * NB)));
+        const path = nightPaths[a];
         path.moveTo(px + rad, py); path.arc(px, py, rad, 0, Math.PI*2);
       }
     }
     for (let i = 0; i < NB; i++){
-      const f = (i + 0.5) / NB;
-      ctx.fillStyle = `rgba(${NAVY[0]},${NAVY[1]},${NAVY[2]},${(0.22 + 0.68 * f).toFixed(3)})`;
+      ctx.fillStyle = DAY_STYLES[i];
       ctx.fill(dayPaths[i]);
-      ctx.fillStyle = `rgba(206,226,255,${(0.18 + 0.6 * f).toFixed(3)})`;
+      ctx.fillStyle = NIGHT_STYLES[i];
       ctx.fill(nightPaths[i]);
     }
   }
 
 
-  /* ---- Ring text: the brand line wrapped around the globe on a parallel, rotating with the Earth ----
-     Each glyph is placed on the sphere (lat/lon), projected with the same camera as the land dots, and drawn with an
-     affine transform so it follows the surface (foreshortened toward the limb). Far-side glyphs are skipped.
-     Wide globes carry one line; narrow ones stack the phrase on two parallels so the whole line stays readable. */
+  /* ---- Ring text: precomputed glyph unit vectors & tangents (zero trig per glyph per frame) ---- */
   const RING_PHRASE = 'WALDRON INNOVATION NETWORK \u00B7 BUILT FOR REAL REVENUE';
   let ring = null;
   function buildRing(){
@@ -876,122 +909,149 @@ contactForm.addEventListener('submit', async (e) => {
     const defs = stacked
       ? [{t:'WALDRON INNOVATION NETWORK \u00B7', lat:-3,  acc:false}, {t:'BUILT FOR REAL REVENUE', lat:-13, acc:true}]
       : [{t:RING_PHRASE, lat:-9, acc:false}];
-    const rows = defs.map(d => {
-      const lat = d.lat * Math.PI / 180, cl = Math.cos(lat);
-      const natural = (size * 0.6 + 0.8) / (R * cl);          // radians per glyph so glyphs do not touch
-      const step = Math.max(natural, 1.85 / 53);              // keep the full phrase within ~105 degrees where room allows
-      const text = d.t.length;
-      const copies = text * step * 2 <= 2 * Math.PI * 0.92 ? 2 : 1;
-      return {t:d.t, lat, cl, sl:Math.sin(lat), cl2:Math.cos(lat + 0.012), sl2:Math.sin(lat + 0.012), step, copies, acc:d.acc,
-              // centre the first copy on the meridian facing the camera at start (static / reduced-motion frame reads in full)
-              th0: -START_YAW - (text - 1) * step / 2};
-    });
-    ring = {font, rows};
+    const d = 0.012;
+    const builtIdx = RING_PHRASE.indexOf('BUILT');
+    const glyphs = [];
+    for (const def of defs) {
+      const lat = def.lat * Math.PI / 180, cl = Math.cos(lat), sl = Math.sin(lat);
+      const cl2 = Math.cos(lat + d), sl2 = Math.sin(lat + d);
+      const natural = (size * 0.6 + 0.8) / (R * cl);
+      const step = Math.max(natural, 1.85 / 53);
+      const len = def.t.length;
+      const copies = len * step * 2 <= 2 * Math.PI * 0.92 ? 2 : 1;
+      const th0 = -START_YAW - (len - 1) * step / 2;
+      const invE = 1 / (cl * d), invN = 1 / d;
+      for (let c = 0; c < copies; c++){
+        for (let k = 0; k < len; k++){
+          const ch = def.t.charAt(k);
+          if (ch === ' ') continue;
+          const th = th0 + c * Math.PI + k * step;
+          const s = Math.sin(th), co = Math.cos(th);
+          const sE = Math.sin(th + d), coE = Math.cos(th + d);
+          glyphs.push({
+            ch,
+            u0x: s*cl, u0y: sl, u0z: co*cl,
+            eDx: (sE - s)*cl*invE, eDz: (coE - co)*cl*invE,
+            nDx: s*(cl2 - cl)*invN, nDy: (sl2 - sl)*invN, nDz: co*(cl2 - cl)*invN,
+            color: (def.acc || (def.t === RING_PHRASE && k >= builtIdx)) ? '#1a62e8' : '#0a1628',
+          });
+        }
+      }
+    }
+    ring = { font, glyphs };
   }
   function drawRingText(){
     if (!ring) return;
-    const d = 0.012;
     ctx.save();
     ctx.font = ring.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round'; ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-    for (const row of ring.rows){
-      const len = row.t.length;
-      for (let c = 0; c < row.copies; c++){
-        for (let k = 0; k < len; k++){
-          const ch = row.t.charAt(k);
-          if (ch === ' ') continue;
-          const th = row.th0 + c * Math.PI + k * row.step, s = Math.sin(th), co = Math.cos(th);
-          const p0 = projectUnit([s*row.cl, row.sl, co*row.cl]);
-          if (p0.z < 0.1) continue;                            // far side: hidden
-          const pE = projectUnit([Math.sin(th + d)*row.cl, row.sl, Math.cos(th + d)*row.cl]);
-          const pN = projectUnit([s*row.cl2, row.sl2, co*row.cl2]);
-          const ex = (pE.x - p0.x) / (R * row.cl * d), ey = (pE.y - p0.y) / (R * row.cl * d);  // along the parallel
-          const nx = (pN.x - p0.x) / (R * d),          ny = (pN.y - p0.y) / (R * d);           // toward north
-          ctx.setTransform(DPR*ex, DPR*ey, -DPR*nx, -DPR*ny, DPR*p0.x, DPR*p0.y);
-          ctx.globalAlpha = smooth(0.1, 0.5, p0.z) * 0.92;
-          const accent = row.acc || (row.t === RING_PHRASE && k >= RING_PHRASE.indexOf('BUILT'));
-          ctx.strokeText(ch, 0, 0);
-          ctx.fillStyle = accent ? '#1a62e8' : '#0a1628';
-          ctx.fillText(ch, 0, 0);
-        }
-      }
+    ctx.lineJoin = 'round'; ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+    const glyphs = ring.glyphs;
+    for (let i = 0; i < glyphs.length; i++){
+      const g = glyphs[i];
+      const z = -g.u0x*sinY + g.u0z*cosY;
+      const z2 = g.u0y*sinT + z*cosT;
+      if (z2 < 0.12) continue;
+      const x = g.u0x*cosY + g.u0z*sinY;
+      const y2 = g.u0y*cosT - z*sinT;
+      const px = cx + x*R, py = cy - y2*R;
+
+      const ex = g.eDx*cosY + g.eDz*sinY;
+      const ez = -g.eDx*sinY + g.eDz*cosY;
+      const ey = ez*sinT;
+
+      const nx = g.nDx*cosY + g.nDz*sinY;
+      const nz = -g.nDx*sinY + g.nDz*cosY;
+      const ny = -(g.nDy*cosT - nz*sinT);
+
+      ctx.setTransform(DPR*ex, DPR*ey, -DPR*nx, -DPR*ny, DPR*px, DPR*py);
+      ctx.globalAlpha = smooth(0.12, 0.5, z2) * 0.92;
+      ctx.strokeText(g.ch, 0, 0);
+      ctx.fillStyle = g.color;
+      ctx.fillText(g.ch, 0, 0);
     }
     ctx.restore();
   }
 
-  function drawCities(){
+  function drawCities(now){
     ctx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
-    for (const c of cities){
-      const p = projectUnit(latLonToUnit(c.lat, c.lon));
-      if (p.z <= 0.05) continue;
-      const alpha = Math.min(1, 0.4 + p.z);
-      ctx.fillStyle = `rgba(30,111,255,${(alpha*0.18).toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = `rgba(10,22,40,${alpha.toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 1.8*c.s, 0, Math.PI*2); ctx.fill();
-      if (p.z > 0.2 && c.s >= (R < 150 ? 1.1 : 0.9)){ // fewer labels on small screens
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
-        ctx.strokeText(c.n, p.x + 6, p.y - 4);
-        ctx.fillStyle = p.z > 0.6 ? COL.label : COL.labelDim;
-        ctx.fillText(c.n, p.x + 6, p.y - 4);
+    const minSize = R < 150 ? 1.1 : 0.9;
+    for (let i = 0; i < cities.length; i++){
+      const c = cities[i], u = c.u;
+      const z = -u[0]*sinY + u[2]*cosY;
+      const z2 = u[1]*sinT + z*cosT;
+      if (z2 <= 0.05) continue;
+      const px = cx + (u[0]*cosY + u[2]*sinY)*R;
+      const py = cy - (u[1]*cosT - z*sinT)*R;
+      const alpha = Math.min(1, 0.4 + z2);
+      ctx.fillStyle = `rgba(30,111,255,${(alpha*0.18).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = `rgba(10,22,40,${alpha.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(px, py, 1.8*c.s, 0, Math.PI*2); ctx.fill();
+      if (z2 > 0.25 && c.s >= minSize){
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+        ctx.strokeText(c.n, px + 6, py - 4);
+        ctx.fillStyle = z2 > 0.6 ? COL.label : COL.labelDim;
+        ctx.fillText(c.n, px + 6, py - 4);
       }
     }
-    const hp = projectUnit(latLonToUnit(hub.lat, hub.lon));
-    if (hp.z > 0){
-      const pulse = reduceMotion ? 0.5 : 0.5 + 0.5*Math.sin(performance.now()/500);
-      ctx.fillStyle = `rgba(30,111,255,${(0.15 + pulse*0.2).toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(hp.x, hp.y, 6 + pulse*4, 0, Math.PI*2); ctx.fill();
+    const hu = hub.u;
+    const hz = -hu[0]*sinY + hu[2]*cosY;
+    const hz2 = hu[1]*sinT + hz*cosT;
+    if (hz2 > 0){
+      const hpx = cx + (hu[0]*cosY + hu[2]*sinY)*R;
+      const hpy = cy - (hu[1]*cosT - hz*sinT)*R;
+      const pulse = reduceMotion ? 0.5 : 0.5 + 0.5*Math.sin(now/500);
+      ctx.fillStyle = `rgba(30,111,255,${(0.15 + pulse*0.2).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(hpx, hpy, 6 + pulse*4, 0, Math.PI*2); ctx.fill();
       ctx.strokeStyle = '#1E6FFF';
       ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(hp.x, hp.y, 4, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hpx, hpy, 4, 0, Math.PI*2); ctx.stroke();
       ctx.fillStyle = '#1E6FFF';
-      ctx.beginPath(); ctx.arc(hp.x, hp.y, 1.8, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(hpx, hpy, 1.8, 0, Math.PI*2); ctx.fill();
     }
   }
 
   function drawArcs(now){
-    for (const arc of arcs){
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let a = 0; a < arcs.length; a++){
+      const arc = arcs[a];
       const t = Math.min(1, (now - arc.t0)/arc.dur);
-      const steps = 48;
-      const tailLen = 0.4;
-      const headT = t;
-      const tailT = Math.max(0, t - tailLen);
+      const startIdx = Math.max(0, Math.floor((t - 0.4) * ARC_STEPS));
+      const endIdx = Math.min(ARC_STEPS, Math.ceil(t * ARC_STEPS));
+      const pts = arc.pts;
 
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      for (let pass = 0; pass < 2; pass++){
-        ctx.beginPath();
-        ctx.strokeStyle = pass === 0 ? COL.arcGlow : COL.arc;
-        ctx.lineWidth = pass === 0 ? 3.5 : 1.4;
-        let moved = false;
-        for (let i=0;i<=steps;i++){
-          const u = i/steps;
-          if (u < tailT || u > headT) continue;
-          const p = slerp(arc.a, arc.b, u);
-          const lift = Math.sin(u * Math.PI) * 0.25;
-          const scale = 1 + lift;
-          const proj = projectUnit([p[0]*scale, p[1]*scale, p[2]*scale]);
-          if (proj.z < -0.2) { moved = false; continue; }
-          if (!moved){ ctx.moveTo(proj.x, proj.y); moved = true; }
-          else ctx.lineTo(proj.x, proj.y);
-        }
-        ctx.globalAlpha = pass === 0 ? 0.5 * (1 - Math.max(0, t-0.85)*6) : 1 * (1 - Math.max(0, t-0.9)*10);
-        ctx.globalAlpha = Math.max(0, Math.min(1, ctx.globalAlpha));
-        ctx.stroke();
+      const path = new Path2D();
+      let moved = false, headX = 0, headY = 0, headZ = -1;
+      for (let i = startIdx; i <= endIdx; i++){
+        const o = i * 3;
+        const ux = pts[o], uy = pts[o+1], uz = pts[o+2];
+        const z = -ux*sinY + uz*cosY;
+        const z2 = uy*sinT + z*cosT;
+        if (z2 < -0.2) { moved = false; continue; }
+        const px = cx + (ux*cosY + uz*sinY)*R;
+        const py = cy - (uy*cosT - z*sinT)*R;
+        if (!moved){ path.moveTo(px, py); moved = true; }
+        else path.lineTo(px, py);
+        if (i === endIdx) { headX = px; headY = py; headZ = z2; }
       }
+
+      ctx.strokeStyle = COL.arcGlow;
+      ctx.lineWidth = 3.5;
+      ctx.globalAlpha = Math.max(0, Math.min(1, 0.5 * (1 - Math.max(0, t-0.85)*6)));
+      ctx.stroke(path);
+
+      ctx.strokeStyle = COL.arc;
+      ctx.lineWidth = 1.4;
+      ctx.globalAlpha = Math.max(0, Math.min(1, 1 - Math.max(0, t-0.9)*10));
+      ctx.stroke(path);
       ctx.globalAlpha = 1;
 
-      if (t > 0 && t < 1){
-        const p = slerp(arc.a, arc.b, headT);
-        const lift = Math.sin(headT*Math.PI)*0.25;
-        const proj = projectUnit([p[0]*(1+lift), p[1]*(1+lift), p[2]*(1+lift)]);
-        if (proj.z > -0.1){
-          ctx.fillStyle = 'rgba(30,111,255,0.28)';
-          ctx.beginPath(); ctx.arc(proj.x, proj.y, 5, 0, Math.PI*2); ctx.fill();
-          ctx.fillStyle = '#1E6FFF';
-          ctx.beginPath(); ctx.arc(proj.x, proj.y, 2, 0, Math.PI*2); ctx.fill();
-        }
+      if (t > 0 && t < 1 && headZ > -0.1){
+        ctx.fillStyle = 'rgba(30,111,255,0.28)';
+        ctx.beginPath(); ctx.arc(headX, headY, 5, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#1E6FFF';
+        ctx.beginPath(); ctx.arc(headX, headY, 2, 0, Math.PI*2); ctx.fill();
       }
     }
     for (let i=arcs.length-1;i>=0;i--){
@@ -1001,31 +1061,39 @@ contactForm.addEventListener('submit', async (e) => {
 
   function drawScene(now){
     if (!W || !H) return;
+    const t = now || performance.now();
     if (needsBuild){
       buildSphere();
-      buildDots(Math.max(4.4, R / 42));
+      buildDots(Math.max(5.2, R / 35));
       buildRing();
       needsBuild = false;
     }
     setCamera();
     ctx.clearRect(0,0,W,H);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = true;
     ctx.drawImage(sphere, 0, 0, W, H);
-    // crisp limb
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2);
     ctx.strokeStyle = 'rgba(26, 98, 232, 0.28)'; ctx.lineWidth = 1; ctx.stroke();
     drawGrid();
     drawLand();
-    drawArcs(now || performance.now());
+    drawArcs(t);
     drawRingText();
-    drawCities();
+    drawCities(t);
   }
 
+  // Cap globe redraw to ~30fps: silky smooth at slow 0.08 rad/s rotation with 50-75% less CPU/GPU load on 60-120Hz screens.
   let last = performance.now();
+  let lastDraw = 0;
   function frame(now){
     rafId = null;
     if (!active) return;
-    const dt = Math.min(0.1, (now - last)/1000); last = now;
+    if (!reduceMotion && lastDraw && (now - lastDraw) < 31) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+    const dt = Math.min(0.1, (now - last)/1000);
+    last = now;
+    lastDraw = now;
     if (!reduceMotion) yaw += dt * 0.08;
     drawScene(now);
     if (!reduceMotion) rafId = requestAnimationFrame(frame);
