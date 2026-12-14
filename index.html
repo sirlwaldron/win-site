@@ -64,7 +64,8 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<div class="app">
+<div class="app" id="app" data-dir="forward">
+<div class="tab-progress" aria-hidden="true"><span id="tabProgressBar"></span></div>
 
 <!-- Brand stripe -->
 <header class="brand-stripe" id="brandStripe">
@@ -81,24 +82,31 @@
   </div>
 </header>
 
-<!-- Section indicator -->
+<!-- Architectural side section rail -->
 <nav class="pager" id="pager" aria-label="Sections">
   <div class="pg-frame">
-    <button class="pg-btn active" type="button" data-idx="0" aria-current="page"><span class="pg-num">01</span><span class="pg-label">Home</span><span class="pg-bar"></span></button>
-    <button class="pg-btn" type="button" data-idx="1"><span class="pg-num">02</span><span class="pg-label">Services</span><span class="pg-bar"></span></button>
-    <button class="pg-btn" type="button" data-idx="2"><span class="pg-num">03</span><span class="pg-label">Work</span><span class="pg-bar"></span></button>
-    <button class="pg-btn" type="button" data-idx="3"><span class="pg-num">04</span><span class="pg-label">Pricing</span><span class="pg-bar"></span></button>
-    <button class="pg-btn" type="button" data-idx="4"><span class="pg-num">05</span><span class="pg-label">Contact</span><span class="pg-bar"></span></button>
-    <a class="pg-link" href="/ai-services"><span class="pg-num">+</span><span class="pg-label">AI Services</span><span class="pg-new" aria-hidden="true"></span></a>
-  </div>
-  <div class="pager-controls">
-    <button id="pgPrev" type="button" aria-label="Previous section">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M19 12H5M5 12l6 6M5 12l6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <span class="pg-count" aria-hidden="true"><b id="stepBig">01</b> / 05</span>
-    <button id="pgNext" type="button" aria-label="Next section">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14M19 12l-6 6M19 12l-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
+    <div class="pg-head" aria-hidden="true">
+      <span class="pg-kicker">Index</span>
+      <span class="pg-count"><span class="pg-step-wrap"><b id="stepBig">01</b></span> / 05</span>
+    </div>
+    <div class="pg-list" id="pgList">
+      <span class="pg-indicator" id="pgIndicator" aria-hidden="true"></span>
+      <button class="pg-btn active" type="button" data-idx="0" aria-current="page"><span class="pg-num">01</span><span class="pg-label">Home</span><span class="pg-bar" aria-hidden="true"></span></button>
+      <button class="pg-btn" type="button" data-idx="1"><span class="pg-num">02</span><span class="pg-label">Services</span><span class="pg-bar" aria-hidden="true"></span></button>
+      <button class="pg-btn" type="button" data-idx="2"><span class="pg-num">03</span><span class="pg-label">Work</span><span class="pg-bar" aria-hidden="true"></span></button>
+      <button class="pg-btn" type="button" data-idx="3"><span class="pg-num">04</span><span class="pg-label">Pricing</span><span class="pg-bar" aria-hidden="true"></span></button>
+      <button class="pg-btn" type="button" data-idx="4"><span class="pg-num">05</span><span class="pg-label">Contact</span><span class="pg-bar" aria-hidden="true"></span></button>
+    </div>
+    <a class="pg-link" href="/ai-services"><span class="pg-num">+</span><span class="pg-label">AI Services</span><span class="pg-ext" aria-hidden="true">↗</span></a>
+    <div class="pager-controls">
+      <button id="pgPrev" type="button" aria-label="Previous section">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M19 12H5M5 12l6 6M5 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="pg-keys" aria-hidden="true">1–5 · ← →</span>
+      <button id="pgNext" type="button" aria-label="Next section">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14M19 12l-6 6M19 12l-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
   </div>
 </nav>
 
@@ -538,7 +546,7 @@
 </section>
 
 <!-- PAGE 5: CONTACT -->
-<section class="page next" id="p-contact" tabindex="-1" role="region" aria-label="Contact" data-chrome="dark">
+<section class="page next" id="p-contact" tabindex="-1" role="region" aria-label="Contact" data-chrome="light">
   <div class="page-inner">
     <div class="wrap">
       <div class="contact-grid">

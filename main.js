@@ -15,16 +15,18 @@ const PLAN_NAMES = {
   HostingEcommerce: 'E-commerce / High Traffic Hosting',
 };
 
+const appEl = document.getElementById('app');
 const pages = Array.from(document.querySelectorAll('.page'));
 const pgBtns = document.querySelectorAll('.pg-btn');
+const pgIndicator = document.getElementById('pgIndicator');
+const tabProgressBar = document.getElementById('tabProgressBar');
 const stepBig = document.getElementById('stepBig');
 const brandStripe = document.getElementById('brandStripe');
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
 const pgPrev = document.getElementById('pgPrev');
 const pgNext = document.getElementById('pgNext');
 let current = 0;
-let busy = false;
-let busyTimer = null;
+let leavingTimer = null;
 let globeControls = null;
 
 // Fonts: loaded without blocking first paint (kept free of inline handlers so the CSP can forbid them).
@@ -41,9 +43,21 @@ document.querySelectorAll('.q-shot img').forEach(img => {
 // Older versions remembered the last section in localStorage; clean that up.
 try { localStorage.removeItem('win.page'); } catch(e){}
 
+function syncPagerIndicator(idx){
+  const btn = pgBtns[idx];
+  if (pgIndicator && btn && btn.offsetHeight) {
+    pgIndicator.style.setProperty('--ind-y', btn.offsetTop + 'px');
+    pgIndicator.style.height = btn.offsetHeight + 'px';
+  }
+  if (tabProgressBar) {
+    tabProgressBar.style.transform = `scaleX(${(idx + 1) / pages.length})`;
+  }
+}
+
 function setMobileMenuOpen(open){
   document.body.classList.toggle('mobile-menu-open', !!open);
   if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) requestAnimationFrame(() => syncPagerIndicator(current));
 }
 const menuIsOpen = () => document.body.classList.contains('mobile-menu-open');
 
@@ -70,19 +84,57 @@ function goTo(idx, opts){
   opts = opts || {};
   idx = Math.max(0, Math.min(pages.length-1, idx));
   if (idx === current) return;
-  if (busy && !opts.fromHash && !opts.initial) return;
+  const prevIdx = current;
+  const dir = idx > prevIdx ? 'forward' : 'backward';
+  if (appEl) appEl.dataset.dir = dir;
+  if (leavingTimer) { clearTimeout(leavingTimer); leavingTimer = null; }
+
   if (opts.initial) {
     document.body.classList.add('no-page-anim');
+    pages.forEach((p,i) => {
+      p.classList.remove('active','prev','next','leaving');
+      delete p.dataset.leave;
+      if (i === idx) p.classList.add('active');
+      else if (i < idx) p.classList.add('prev');
+      else p.classList.add('next');
+    });
   } else {
-    busy = true;
-    if (busyTimer) clearTimeout(busyTimer);
+    // Clean up any older leaving page so only prevIdx remains visibly underneath.
+    pages.forEach((p,i) => {
+      if (i !== prevIdx && i !== idx) {
+        p.classList.remove('active','leaving','prev','next');
+        delete p.dataset.leave;
+        p.classList.add(i < idx ? 'prev' : 'next');
+      }
+    });
+    // Snap incoming page to its directional pre-entry state before animating it active.
+    const incoming = pages[idx];
+    incoming.classList.remove('active','leaving','prev','next');
+    delete incoming.dataset.leave;
+    incoming.classList.add(dir === 'forward' ? 'next' : 'prev');
+    void incoming.offsetWidth;
+
+    // Hold outgoing page open underneath while gently receding.
+    const outgoing = pages[prevIdx];
+    outgoing.classList.remove('active','prev','next');
+    outgoing.dataset.leave = dir;
+    outgoing.classList.add('leaving');
+
+    // Trigger incoming page's signature transition over the outgoing page.
+    incoming.classList.remove('prev','next');
+    incoming.classList.add('active');
+
+    leavingTimer = setTimeout(() => {
+      leavingTimer = null;
+      pages.forEach((p,i) => {
+        if (i === current) return;
+        p.classList.remove('leaving','prev','next');
+        delete p.dataset.leave;
+        p.classList.add(i < current ? 'prev' : 'next');
+      });
+    }, 680);
   }
-  pages.forEach((p,i) => {
-    p.classList.remove('active','prev','next');
-    if (i === idx) p.classList.add('active');
-    else if (i < idx) p.classList.add('prev');
-    else p.classList.add('next');
-  });
+
   current = idx;
   if (!opts.fromHash) pages[idx].scrollTop = 0;
   syncInert(idx);
@@ -90,7 +142,13 @@ function goTo(idx, opts){
     b.classList.toggle('active', i===idx);
     if (i===idx) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
   });
+  syncPagerIndicator(idx);
   stepBig.textContent = String(idx+1).padStart(2,'0');
+  if (!opts.initial) {
+    stepBig.classList.remove('flip-up', 'flip-down');
+    void stepBig.offsetWidth;
+    stepBig.classList.add(dir === 'forward' ? 'flip-up' : 'flip-down');
+  }
   applyChromeForPage(idx);
   if (globeControls) globeControls.setActive(idx === 0);   // pause the globe when it is off screen
   pgPrev.disabled = idx === 0;
@@ -103,7 +161,6 @@ function goTo(idx, opts){
     requestAnimationFrame(() => document.body.classList.remove('no-page-anim'));
   } else {
     pages[idx].focus({preventScroll:true});
-    busyTimer = setTimeout(() => { busy = false; busyTimer = null; }, 320);
   }
 }
 const DEFAULT_TITLE = document.title;
@@ -115,6 +172,11 @@ pgPrev.disabled = true;
 {
   const i0 = idxFromHash();
   if (i0 > 0) goTo(i0, {initial:true});
+  else syncPagerIndicator(0);
+}
+window.addEventListener('resize', () => syncPagerIndicator(current));
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => syncPagerIndicator(current));
 }
 window.addEventListener('popstate', () => {
   const i = idxFromHash();
