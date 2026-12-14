@@ -1,11 +1,11 @@
 /* =========== Site controller ===========
-   One-page site with five sections (home, services, testimonials, pricing, contact).
+   One-page site with five sections (home, services, work, pricing, contact).
    Sections are addressable by hash (#pricing) and work with the browser Back button. */
 const STRIPE_PUBLISHABLE_KEY = 'pk_live_51TRFGw2KV2wDniiLUGyRNOGh4WgTJS7Rm0oJSZnJJXmpS96esQNoxfDkdcIyUPPR4GVlFWLq74rJpwCuOwXAacCT00t3lXrUtk'; // publishable key: safe to ship
 const CONTACT_EMAIL_TO = 'waldronhq@gmail.com';
 const CONTACT_FORM_ENDPOINT = 'https://formspree.io/f/xaeebgpy';
 
-const SLUGS = ['home','services','testimonials','pricing','contact'];
+const SLUGS = ['home','services','work','pricing','contact'];
 const PLAN_NAMES = {
   Starter: 'Starter Build',
   Growth: 'Growth Build',
@@ -24,6 +24,7 @@ const pgPrev = document.getElementById('pgPrev');
 const pgNext = document.getElementById('pgNext');
 let current = 0;
 let busy = false;
+let busyTimer = null;
 let globeControls = null;
 
 // Fonts: loaded without blocking first paint (kept free of inline handlers so the CSP can forbid them).
@@ -60,15 +61,22 @@ function applyChromeForPage(idx){
 }
 
 function idxFromHash(){
-  return SLUGS.indexOf(location.hash.replace(/^#/, '').toLowerCase());
+  const h = location.hash.replace(/^#/, '').toLowerCase();
+  if (h === 'testimonials') return 2;
+  return SLUGS.indexOf(h);
 }
 
 function goTo(idx, opts){
   opts = opts || {};
   idx = Math.max(0, Math.min(pages.length-1, idx));
   if (idx === current) return;
-  if (busy && !opts.fromHash) return;
-  busy = true;
+  if (busy && !opts.fromHash && !opts.initial) return;
+  if (opts.initial) {
+    document.body.classList.add('no-page-anim');
+  } else {
+    busy = true;
+    if (busyTimer) clearTimeout(busyTimer);
+  }
   pages.forEach((p,i) => {
     p.classList.remove('active','prev','next');
     if (i === idx) p.classList.add('active');
@@ -76,6 +84,7 @@ function goTo(idx, opts){
     else p.classList.add('next');
   });
   current = idx;
+  if (!opts.fromHash) pages[idx].scrollTop = 0;
   syncInert(idx);
   pgBtns.forEach((b,i) => {
     b.classList.toggle('active', i===idx);
@@ -87,10 +96,15 @@ function goTo(idx, opts){
   pgPrev.disabled = idx === 0;
   pgNext.disabled = idx === pages.length-1;
   document.title = idx === 0 ? DEFAULT_TITLE : `${pages[idx].getAttribute('aria-label')} | Waldron Innovation Network`;
-  if (!opts.fromHash && !opts.initial) history.pushState(null, '', '#' + SLUGS[idx]);
+  if (!opts.fromHash && !opts.initial) history.pushState(null, '', location.pathname + '#' + SLUGS[idx]);
   // Move focus to the new section so the keyboard can scroll it and screen readers announce it.
-  if (!opts.initial) pages[idx].focus({preventScroll:true});
-  setTimeout(() => busy = false, 320);
+  if (opts.initial) {
+    void document.body.offsetWidth;
+    requestAnimationFrame(() => document.body.classList.remove('no-page-anim'));
+  } else {
+    pages[idx].focus({preventScroll:true});
+    busyTimer = setTimeout(() => { busy = false; busyTimer = null; }, 320);
+  }
 }
 const DEFAULT_TITLE = document.title;
 
@@ -240,20 +254,49 @@ document.addEventListener('focusin', e => {
 // Returning from a redirect-based payment method (bank, wallet) lands on /?checkout=complete&session_id=...
 {
   const q = new URLSearchParams(location.search);
-  if (q.get('checkout') === 'complete' && /^cs_/.test(q.get('session_id') || '')) {
-    openCheckoutModal('Checkout complete');
-    showCheckoutDone();
+  const sid = q.get('session_id') || '';
+  if (q.get('checkout') === 'complete' && /^cs_(?:live|test)_[A-Za-z0-9]{10,200}$/.test(sid)) {
     history.replaceState(null, '', location.pathname + location.hash);
+    openCheckoutModal('Checking payment status…');
+    checkoutSub.textContent = 'Verifying your checkout with Stripe…';
+    const token = checkoutToken;
+    fetch('/api/checkout-session-status', {
+      method: 'POST',
+      headers: {'content-type':'application/json'},
+      body: JSON.stringify({ sessionId: sid }),
+    }).then(r => r.ok ? r.json() : Promise.reject(new Error('status')))
+      .then(data => {
+        if (token !== checkoutToken) return;
+        if (data && data.complete) {
+          showCheckoutDone();
+        } else {
+          checkoutTitle.textContent = 'Checkout not completed';
+          showCheckoutError('Your payment was not completed and no charge was finalized. Need help? Email');
+        }
+      })
+      .catch(() => {
+        if (token !== checkoutToken) return;
+        checkoutTitle.textContent = 'Checkout status';
+        showCheckoutError('We couldn’t verify your payment status right now. If you paid, Stripe will email your receipt. Questions? Email');
+      });
   }
 }
 
-// Links like /?topic=ai#contact (from the AI Services page) preselect the matching plan option.
+// Links like /?topic=ai#contact or /?topic=ai-business#contact (from the AI Services page) preselect the matching plan option.
 {
   const q = new URLSearchParams(location.search);
-  if (q.get('topic') === 'ai') {
+  const topic = q.get('topic');
+  const TOPIC_MAP = {
+    'ai': /^AI Receptionist — Not sure/,
+    'ai-starter': /^AI Receptionist — Starter/,
+    'ai-business': /^AI Receptionist — Business/,
+    'ai-growth': /^AI Receptionist — Growth/,
+  };
+  if (topic && TOPIC_MAP[topic]) {
     const sel = document.getElementById('f-plan');
-    const opt = sel && Array.from(sel.options).find(o => /^AI Receptionist/.test(o.value));
+    const opt = sel && Array.from(sel.options).find(o => TOPIC_MAP[topic].test(o.value));
     if (opt) sel.value = opt.value;
+    history.replaceState(null, '', location.pathname + location.hash);
   }
 }
 
@@ -272,15 +315,20 @@ document.addEventListener('click', e => {
   if (menuIsOpen() && !e.target.closest('#pager, #mobileMenuBtn')) setMobileMenuOpen(false);
 });
 
-document.querySelectorAll('[data-goto]').forEach(el => {
+document.querySelectorAll('.p-cta[data-plan]').forEach(el => {
   el.addEventListener('click', () => {
     const plan = el.dataset.plan;
-    if (plan && el.classList.contains('p-cta') && PLAN_NAMES[plan]) {
+    if (plan && PLAN_NAMES[plan]) {
       openCheckoutModal('Checkout: ' + PLAN_NAMES[plan]);
       startEmbeddedCheckout(plan);
-      return;
     }
+  });
+});
+
+document.querySelectorAll('[data-goto]').forEach(el => {
+  el.addEventListener('click', () => {
     goTo(parseInt(el.dataset.goto, 10));
+    setMobileMenuOpen(false);
   });
 });
 
@@ -391,11 +439,20 @@ function formAlert(message, mailtoData){
 function showSuccess(){
   contactForm.querySelectorAll(':scope > .field, :scope > .hp, :scope > .submit, #formError').forEach(el => { el.hidden = true; });
   const node = document.getElementById('formSuccess');
-  node.querySelector('div:last-child').innerHTML = '<b>Thanks, message sent.</b>We’ll be in touch within 6 hours.';
   node.classList.add('show');
   node.setAttribute('tabindex', '-1');
   node.focus();
 }
+function resetContactForm(){
+  contactForm.reset();
+  REQUIRED.forEach(r => setFieldError(r.id, ''));
+  formAlert('');
+  contactForm.querySelectorAll(':scope > .field, :scope > .hp, :scope > .submit').forEach(el => { el.hidden = false; });
+  const node = document.getElementById('formSuccess');
+  node.classList.remove('show');
+  document.getElementById('f-name').focus();
+}
+document.getElementById('formResetBtn')?.addEventListener('click', resetContactForm);
 
 REQUIRED.forEach(r => {
   const el = document.getElementById(r.id);
@@ -641,6 +698,11 @@ contactForm.addEventListener('submit', async (e) => {
   }
   // Respect prefers-reduced-motion: draw a single static frame (no rotation or flying arcs).
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const globeModeLabel = document.getElementById('globeModeLabel');
+  if (reduceMotion && globeModeLabel) globeModeLabel.textContent = 'STATIC VIEW';
+  if (reduceMotion && document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { if (W && H) drawScene(); });
+  }
 
   let needsBuild = true;
   function resize(){
@@ -743,14 +805,14 @@ contactForm.addEventListener('submit', async (e) => {
      Each glyph is placed on the sphere (lat/lon), projected with the same camera as the land dots, and drawn with an
      affine transform so it follows the surface (foreshortened toward the limb). Far-side glyphs are skipped.
      Wide globes carry one line; narrow ones stack the phrase on two parallels so the whole line stays readable. */
-  const RING_PHRASE = 'WALDRON INNOVATION NETWORK \u00B7 ONLINE IN 50+ COUNTRIES';
+  const RING_PHRASE = 'WALDRON INNOVATION NETWORK \u00B7 BUILT FOR REAL REVENUE';
   let ring = null;
   function buildRing(){
     const size = Math.max(8.5, Math.min(11, R * 0.082));
     const font = '600 ' + size.toFixed(1) + 'px "JetBrains Mono", ui-monospace, monospace';
     const stacked = R < 150;
     const defs = stacked
-      ? [{t:'WALDRON INNOVATION NETWORK \u00B7', lat:-3,  acc:false}, {t:'ONLINE IN 50+ COUNTRIES', lat:-13, acc:true}]
+      ? [{t:'WALDRON INNOVATION NETWORK \u00B7', lat:-3,  acc:false}, {t:'BUILT FOR REAL REVENUE', lat:-13, acc:true}]
       : [{t:RING_PHRASE, lat:-9, acc:false}];
     const rows = defs.map(d => {
       const lat = d.lat * Math.PI / 180, cl = Math.cos(lat);
@@ -785,7 +847,7 @@ contactForm.addEventListener('submit', async (e) => {
           const nx = (pN.x - p0.x) / (R * d),          ny = (pN.y - p0.y) / (R * d);           // toward north
           ctx.setTransform(DPR*ex, DPR*ey, -DPR*nx, -DPR*ny, DPR*p0.x, DPR*p0.y);
           ctx.globalAlpha = smooth(0.1, 0.5, p0.z) * 0.92;
-          const accent = row.acc || (row.t === RING_PHRASE && k >= RING_PHRASE.indexOf('ONLINE'));
+          const accent = row.acc || (row.t === RING_PHRASE && k >= RING_PHRASE.indexOf('BUILT'));
           ctx.strokeText(ch, 0, 0);
           ctx.fillStyle = accent ? '#1a62e8' : '#0a1628';
           ctx.fillText(ch, 0, 0);
@@ -908,6 +970,7 @@ contactForm.addEventListener('submit', async (e) => {
   }
 
   // Run only while Home is showing, the globe is in the viewport, and the tab is visible.
+  let spawnTimers = [];
   function update(){
     const next = pageActive && inView && tabVisible;
     if (next === active) return;
@@ -915,13 +978,17 @@ contactForm.addEventListener('submit', async (e) => {
     if (active){
       last = performance.now();
       if (!reduceMotion && !spawnInterval){
-        if (!arcs.length) for (let i=0;i<4;i++) setTimeout(spawnArc, i*400);
+        if (!arcs.length) {
+          for (let i=0;i<4;i++) spawnTimers.push(setTimeout(spawnArc, i*400));
+        }
         spawnInterval = setInterval(spawnArc, 900);
       }
       if (!rafId) rafId = requestAnimationFrame(frame);
     } else {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
+      spawnTimers.forEach(id => clearTimeout(id));
+      spawnTimers = [];
       if (spawnInterval) clearInterval(spawnInterval);
       spawnInterval = null;
     }

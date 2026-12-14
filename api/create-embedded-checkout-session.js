@@ -72,6 +72,14 @@ module.exports = async function handler(req, res) {
       redirect_on_completion: 'if_required',
       return_url: `${appUrl}/?checkout=complete&session_id={CHECKOUT_SESSION_ID}`,
       custom_text: { submit: { message: 'By paying, you agree to our [Terms of Service](https://waldronhq.com/terms).' } },
+      custom_fields: [
+        {
+          key: 'businessname',
+          label: { type: 'custom', custom: 'Business name' },
+          type: 'text',
+        },
+      ],
+      phone_number_collection: { enabled: true },
       ...(isSubscription ? {} : { customer_creation: 'always' }),
       metadata: { plan },
     });

@@ -25,14 +25,41 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/win-logo-180.png">
-  <link rel="manifest" href="./site.webmanifest">
+  <link rel="manifest" href="/site.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" id="fontsCss" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "Waldron Innovation Network",
+    "alternateName": "WIN",
+    "url": "https://waldronhq.com/",
+    "logo": "https://waldronhq.com/win-logo-512.png",
+    "image": "https://waldronhq.com/og-image.png",
+    "email": "waldronhq@gmail.com",
+    "foundingDate": "2019",
+    "description": "Custom small-business websites, backend integrations, hosting, and AI receptionist services built to turn visitors into leads and revenue.",
+    "areaServed": "US",
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Website Builds & Hosting Plans",
+      "itemListElement": [
+        { "@type": "Offer", "name": "Starter Website Build", "price": "599", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Growth Website Build", "price": "1199", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Systems Build", "price": "1799", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Hands-Off Hosting", "price": "30", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Small Business Hosting", "price": "50", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "E-commerce / High Traffic Hosting", "price": "150", "priceCurrency": "USD" }
+      ]
+    }
+  }
+  </script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -41,15 +68,15 @@
 
 <!-- Brand stripe -->
 <header class="brand-stripe" id="brandStripe">
-  <div class="brand">
+  <button class="brand" type="button" data-goto="0" aria-label="Waldron Innovation Network — back to Home">
     <span class="brand-mark" aria-hidden="true">
-      <img src="./win-logo-96.png" alt="" width="28" height="28">
+      <img src="/win-logo-96.png" alt="" width="28" height="28">
     </span>
     <span class="brand-name">Waldron <span>Innovation</span> Network</span>
-  </div>
+  </button>
   <div class="brand-meta"><span class="pulse" aria-hidden="true"></span>Custom sites · Straight pricing · Human support</div>
   <div class="brand-actions" role="group" aria-label="Quick actions">
-    <button class="brand-action btnlike desktop-quote-action" type="button" data-goto="4">Get a free quote</button>
+    <button class="brand-action desktop-quote-action" type="button" data-goto="4">Get a free quote</button>
     <button class="brand-action mobile-menu-action" type="button" id="mobileMenuBtn" aria-controls="pager" aria-expanded="false">Menu</button>
   </div>
 </header>
@@ -59,7 +86,7 @@
   <div class="pg-frame">
     <button class="pg-btn active" type="button" data-idx="0" aria-current="page"><span class="pg-num">01</span><span class="pg-label">Home</span><span class="pg-bar"></span></button>
     <button class="pg-btn" type="button" data-idx="1"><span class="pg-num">02</span><span class="pg-label">Services</span><span class="pg-bar"></span></button>
-    <button class="pg-btn" type="button" data-idx="2"><span class="pg-num">03</span><span class="pg-label">Testimonials</span><span class="pg-bar"></span></button>
+    <button class="pg-btn" type="button" data-idx="2"><span class="pg-num">03</span><span class="pg-label">Work</span><span class="pg-bar"></span></button>
     <button class="pg-btn" type="button" data-idx="3"><span class="pg-num">04</span><span class="pg-label">Pricing</span><span class="pg-bar"></span></button>
     <button class="pg-btn" type="button" data-idx="4"><span class="pg-num">05</span><span class="pg-label">Contact</span><span class="pg-bar"></span></button>
     <a class="pg-link" href="/ai-services"><span class="pg-num">+</span><span class="pg-label">AI Services</span><span class="pg-new" aria-hidden="true"></span></a>
@@ -87,8 +114,8 @@
           <h1 class="hero-title">Websites Built to<br>Drive Real<br><span class="mark">Revenue</span><span class="dot">.</span></h1>
           <p class="hero-sub">Waldron Innovation Network turns your traffic into calls, forms, and sales. Fast, clear sites with no off-the-shelf templates, straight pricing, and a team that answers after launch.</p>
           <div class="hero-ctas">
-            <button class="btn btn-primary" data-goto="4">Get a free quote <span class="arrow" aria-hidden="true">→</span></button>
-            <button class="btn btn-secondary hero-secondary" data-goto="1">What we do</button>
+            <button class="btn btn-primary" type="button" data-goto="4">Get a free quote <span class="arrow" aria-hidden="true">→</span></button>
+            <button class="btn btn-secondary hero-secondary" type="button" data-goto="1">What we do</button>
           </div>
           <ul class="hero-trust" aria-label="Why clients choose us"><li>Replies within 6 hours</li><li>Upfront Stripe pricing</li><li>Custom-built, no templates</li></ul>
         </div>
@@ -97,9 +124,9 @@
         <div class="globe-stage">
           <div class="globe-corner tr"><b>WIN</b> NETWORK<br>ILLUSTRATIVE VIEW</div>
           <div class="globe-corner bl">LAT 41.4°N<br>LON 81.8°W</div>
-          <div class="globe-corner br">EST. 2019<br><b>AUTO-ROTATE</b></div>
-          <canvas id="globeCanvas" role="img" aria-label="Rotating globe of the Earth reading Waldron Innovation Network, online in 50+ countries, with connection arcs radiating from Cleveland"></canvas>
-          <p class="sr-only">Waldron Innovation Network · Online in 50+ countries</p>
+          <div class="globe-corner br">EST. 2019<br><b id="globeModeLabel">AUTO-ROTATE</b></div>
+          <canvas id="globeCanvas" role="img" aria-label="Rotating globe of the Earth reading Waldron Innovation Network, built for real revenue, with connection arcs radiating from Cleveland"></canvas>
+          <p class="sr-only">Waldron Innovation Network · Built for real revenue</p>
         </div>
       </div>
     </div>
@@ -144,10 +171,10 @@
           <div class="eyebrow eyebrow-center">Process</div>
           <h3 class="cred-title">How it works, from checkout to launch</h3>
           <ol class="process">
-            <li><b>Checkout</b><span>Choose a plan and pay upfront through secure Stripe checkout. Not sure which plan fits? Message us first.</span></li>
+            <li><b>Checkout</b><span>Choose a plan and pay up front through secure Stripe checkout. Not sure which plan fits? Message us first.</span></li>
             <li><b>Discovery</b><span>15–30 minutes to understand your goals, audience, and what “success” means.</span></li>
             <li><b>Design</b><span>We draft your layout + key sections and send a preview for feedback.</span></li>
-            <li><b>Build</b><span>We develop the site, wire up forms, and connect your domain + analytics.</span></li>
+            <li><b>Build</b><span>We develop the site, wire up forms, and connect your domain (plus analytics on Growth and Systems Build).</span></li>
             <li><b>Launch</b><span>Final QA pass, deployment, and a clean handoff with what you need.</span></li>
             <li><b>Support</b><span>Post-launch fixes + an optional hosting plan if you want ongoing help.</span></li>
           </ol>
@@ -172,14 +199,14 @@
   </div>
 </section>
 
-<!-- PAGE 3: TESTIMONIALS -->
-<section class="page next" id="p-testimonials" tabindex="-1" role="region" aria-label="Testimonials" data-chrome="light">
+<!-- PAGE 3: WORK / DESIGN SHOWCASE -->
+<section class="page next" id="p-work" tabindex="-1" role="region" aria-label="Work" data-chrome="light">
   <div class="page-inner">
     <div class="wrap">
       <div class="services-head">
-        <div class="eyebrow eyebrow-center">Testimonials</div>
-        <h2>What clients say.</h2>
-        <p>Clear communication and websites built to turn visitors into calls and bookings.</p>
+        <div class="eyebrow eyebrow-center">Selected Work</div>
+        <h2>Design built to fit<br>how your customers buy.</h2>
+        <p>Sample concepts illustrating how we tailor each site’s look, layout, and calls to action to the business behind it.</p>
       </div>
 
       <div class="t-metrics narrow" role="group" aria-label="Highlights">
@@ -188,42 +215,42 @@
         <div class="t-metric"><b>Fast support</b><span>Replies within 6 hours</span></div>
       </div>
 
-      <h3 class="t-label" id="t-sites-label">Sites we’ve built</h3>
+      <h3 class="t-label" id="t-sites-label">Design showcase · Illustrative concepts</h3>
       <div class="t-sites" role="group" aria-labelledby="t-sites-label">
         <figure class="quote site-quote">
           <div class="q-shot">
-            <img src="/work/room09.webp" srcset="/work/room09-640.webp 640w, /work/room09.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage screenshot of ROOM 09, a recording studio website built by WIN, with a mixing console layout, VU meters and a “Book a session” button" width="1200" height="900" loading="lazy" decoding="async">
+            <img src="/work/room09.webp" srcset="/work/room09-640.webp 640w, /work/room09.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage concept for ROOM 09, a recording studio website with a mixing console layout, VU meters and a “Book a session” button" width="1200" height="900" loading="lazy" decoding="async">
           </div>
-          <blockquote>“Most studio websites look the same. This one actually feels like walking into our control room. The mixing console layout gives it personality, and booking a session is easy to find.”</blockquote>
-          <figcaption><span class="avatar">R9</span><div><b>ROOM 09</b><span>Recording Studio</span></div></figcaption>
+          <p class="q-desc">Tactile mixing-console layout with studio personality front and center, paired with a high-contrast “Book a session” action right above the fold.</p>
+          <figcaption><span class="avatar" aria-hidden="true">R9</span><div><b>ROOM 09</b><span>Recording Studio · Concept</span></div></figcaption>
         </figure>
         <figure class="quote site-quote">
           <div class="q-shot">
-            <img src="/work/common-ground.webp" srcset="/work/common-ground-640.webp 640w, /work/common-ground.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage screenshot of Common Ground, a landscape design studio website built by WIN, with a garden plan as the hero and the headline “Room to grow.”" width="1200" height="900" loading="lazy" decoding="async">
+            <img src="/work/common-ground.webp" srcset="/work/common-ground-640.webp 640w, /work/common-ground.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage concept for Common Ground, a landscape design studio website with a garden plan as the hero and the headline “Room to grow.”" width="1200" height="900" loading="lazy" decoding="async">
           </div>
-          <blockquote>“The garden plan becoming the centerpiece of the homepage is such a thoughtful touch. It shows what we do before visitors even read the headline. Creative, calm, and professional.”</blockquote>
-          <figcaption><span class="avatar">CG</span><div><b>COMMON GROUND</b><span>Landscape Design Studio</span></div></figcaption>
+          <p class="q-desc">Architectural garden plan hero that shows the craft before visitors even read the headline, leading calmly into a clear “Start a project” prompt.</p>
+          <figcaption><span class="avatar" aria-hidden="true">CG</span><div><b>COMMON GROUND</b><span>Landscape Design Studio · Concept</span></div></figcaption>
         </figure>
         <figure class="quote site-quote">
           <div class="q-shot">
-            <img src="/work/scoop-club.webp" srcset="/work/scoop-club-640.webp 640w, /work/scoop-club.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage screenshot of Scoop Club, a gelato shop website built by WIN, with oversized gelato cones on a bold blue background and a receipt-style menu" width="1200" height="900" loading="lazy" decoding="async">
+            <img src="/work/scoop-club.webp" srcset="/work/scoop-club-640.webp 640w, /work/scoop-club.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage concept for Scoop Club, a gelato shop website with oversized gelato cones on a bold blue background and a receipt-style menu" width="1200" height="900" loading="lazy" decoding="async">
           </div>
-          <blockquote>“The oversized gelato and bold colors capture the energy we wanted for our shop. We especially love the receipt-style menu. It makes the practical information feel like part of the design.”</blockquote>
-          <figcaption><span class="avatar">SC</span><div><b>SCOOP CLUB</b><span>Gelato Shop</span></div></figcaption>
+          <p class="q-desc">High-energy photography and bold brand color balanced with a receipt-style sidebar that keeps hours, flavors, and catering one click away.</p>
+          <figcaption><span class="avatar" aria-hidden="true">SC</span><div><b>SCOOP CLUB</b><span>Gelato Shop · Concept</span></div></figcaption>
         </figure>
         <figure class="quote site-quote">
           <div class="q-shot">
-            <img src="/work/off-grid.webp" srcset="/work/off-grid-640.webp 640w, /work/off-grid.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage screenshot of Off Grid, a bicycle repair workshop website built by WIN, with exploded bike components on a yellow background and a route-style navigation" width="1200" height="900" loading="lazy" decoding="async">
+            <img src="/work/off-grid.webp" srcset="/work/off-grid-640.webp 640w, /work/off-grid.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage concept for Off Grid, a bicycle repair workshop website with exploded bike components on a yellow background and a route-style navigation" width="1200" height="900" loading="lazy" decoding="async">
           </div>
-          <blockquote>“The exploded bike components put our craft front and center. The navigation feels like following a cycling route, which is a great detail. It gives the workshop a strong identity without burying our services.”</blockquote>
-          <figcaption><span class="avatar">OG</span><div><b>OFF GRID</b><span>Bicycle Repair Workshop</span></div></figcaption>
+          <p class="q-desc">Exploded mechanical centerpiece paired with route-style bottom navigation that guides riders straight from services to “Book a repair.”</p>
+          <figcaption><span class="avatar" aria-hidden="true">OG</span><div><b>OFF GRID</b><span>Bicycle Repair Workshop · Concept</span></div></figcaption>
         </figure>
         <figure class="quote site-quote">
           <div class="q-shot">
-            <img src="/work/frame.webp" srcset="/work/frame-640.webp 640w, /work/frame.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage screenshot of Frame, an independent cinema website built by WIN, with large serif typography, film imagery, and showtimes and tickets" width="1200" height="900" loading="lazy" decoding="async">
+            <img src="/work/frame.webp" srcset="/work/frame-640.webp 640w, /work/frame.webp 1200w" sizes="(max-width: 640px) calc(100vw - 80px), (max-width: 980px) 340px, 300px" alt="Homepage concept for Frame, an independent cinema website with large serif typography, film imagery, and showtimes and tickets" width="1200" height="900" loading="lazy" decoding="async">
           </div>
-          <blockquote>“This feels like an independent cinema, right down to the typography and framing. The imagery makes a statement, while showtimes and tickets are still easy to spot. It has the character we wanted.”</blockquote>
-          <figcaption><span class="avatar">FR</span><div><b>FRAME</b><span>Independent Cinema</span></div></figcaption>
+          <p class="q-desc">Editorial serif framing and curated film stills that build atmosphere while keeping tonight’s showtime and ticket buttons unmistakable.</p>
+          <figcaption><span class="avatar" aria-hidden="true">FR</span><div><b>FRAME</b><span>Independent Cinema · Concept</span></div></figcaption>
         </figure>
       </div>
     </div>
@@ -242,7 +269,7 @@
       <div class="pricing-grid">
         <div class="p-card">
           <div class="p-tier">Get online</div>
-          <div class="p-name">Starter</div>
+          <h3 class="p-name">Starter</h3>
           <div class="p-price"><span class="amt">$599</span><span class="unit">one-time</span></div>
           <p class="p-tagline">A clean, professional presence for new businesses that need to get online fast.</p>
           <ul class="p-features">
@@ -256,20 +283,20 @@
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Client provides final copy + images (copywriting available as add-on)</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>30 days of post-launch bug fixes</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>1 revision round (up to 5 change requests, submitted within 7 days of preview)</li>
-            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Timeline: 1 to 2 weeks</li>
+            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Timeline: 1–2 weeks</li>
           </ul>
-          <button class="p-cta" data-goto="4" data-plan="Starter">Get Started</button>
+          <button class="p-cta" type="button" data-plan="Starter">Get Started</button>
         </div>
 
         <div class="p-card featured">
           <span class="p-badge">Most Popular</span>
           <div class="p-tier">Generate leads</div>
-          <div class="p-name">Growth</div>
+          <h3 class="p-name">Growth</h3>
           <div class="p-price"><span class="amt">$1,199</span><span class="unit">one-time</span></div>
           <p class="p-tagline">For businesses that need their site to actually generate leads, not just exist.</p>
           <ul class="p-features">
+            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Everything in Starter (DNS + SSL, favicon + social share image, basic on-page SEO)</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Up to 6 pages</li>
-            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Mobile responsive design</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Up to 2 lead forms (email notifications to your existing inbox)</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Light keyword targeting (5–10 priority keywords) + content structure guidance</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Basic schema markup / structured data</li>
@@ -279,28 +306,28 @@
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Client provides final copy + images (copywriting available as add-on)</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Blog available as add-on</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>60 days of post-launch bug fixes</li>
-            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>2 revision rounds</li>
-            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Timeline: 2 to 3 weeks</li>
+            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>2 revision rounds (submitted within 7 days of each preview)</li>
+            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Timeline: 2–3 weeks</li>
           </ul>
-          <button class="p-cta" data-goto="4" data-plan="Growth">Get Started</button>
+          <button class="p-cta" type="button" data-plan="Growth">Get Started</button>
         </div>
 
         <div class="p-card">
           <div class="p-tier">Backend &amp; Integrations</div>
-          <div class="p-name">Systems Build</div>
+          <h3 class="p-name">Systems Build</h3>
           <div class="p-price"><span class="amt">$1,799</span><span class="unit">one-time</span></div>
           <p class="p-tagline">A full website build <b>plus</b> the backend systems: payments, webhooks, and integrations.</p>
           <ul class="p-features">
-            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Everything in Growth (up to 6 pages + up to 2 lead forms)</li>
+            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Everything in Growth (up to 6 pages, 2 lead forms, 2 revision rounds, 60 days of bug fixes)</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Stripe embedded checkout (one-time + subscriptions)</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Billing portal link emailed on request</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Webhooks (up to 3 events) + basic failure logging</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Up to 2 standard integrations (Zapier or native connectors)</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Deploy + environment variable setup (payments, webhooks, forms)</li>
             <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Test transactions + end-to-end checkout testing</li>
-            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>60 days of post-launch bug fixes</li>
+            <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Timeline: 3–4 weeks</li>
           </ul>
-          <button class="p-cta" data-goto="4" data-plan="BackendGrowth">Get Started</button>
+          <button class="p-cta" type="button" data-plan="BackendGrowth">Get Started</button>
         </div>
       </div>
       <p class="swipe-hint" aria-hidden="true">Swipe to compare all plans →</p>
@@ -321,12 +348,12 @@
             <li><b>Domain renewal for one domain</b>, registered in <b>your name</b>, with renewal paid by us while your plan is active</li>
             <li>Uptime monitoring</li>
           </ul>
-          <p class="fine">Domain renewal is included for standard .com, .net, and .org domains. Premium or unusual domain types are billed at cost, and we tell you first. Domain renewal, DNS, and SSL stop when your plan ends or goes unpaid.</p>
+          <p class="fine">Domain renewal is included for standard .com, .net, and .org domains. If you don’t own a domain yet, initial registration is billed at cost in your name; annual renewal is covered while your plan is active. Premium or unusual domain types are billed at cost, and we tell you first. Domain renewal, DNS, and SSL stop when your plan ends or goes unpaid.</p>
         </div>
         <div class="care-grid" role="group" aria-label="Hosting and maintenance plans">
           <div class="p-card care">
             <div class="p-tier">Hosting only</div>
-            <div class="p-name">“Hands-Off” Hosting</div>
+            <h4 class="p-name">“Hands-Off” Hosting</h4>
             <div class="p-price"><span class="amt">$30</span><span class="unit">/month</span></div>
             <p class="p-tagline">Just keeping the lights on.</p>
             <ul class="p-features">
@@ -335,32 +362,34 @@
               <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Uptime monitoring</li>
               <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>No edits included</li>
             </ul>
-            <button class="p-cta" data-goto="4" data-plan="HostingHandsOff">Subscribe</button>
+            <button class="p-cta" type="button" data-plan="HostingHandsOff">Subscribe</button>
           </div>
           <div class="p-card care">
             <div class="p-tier">Hosting + edits</div>
-            <div class="p-name">Small Business</div>
+            <h4 class="p-name">Small Business</h4>
             <div class="p-price"><span class="amt">$50</span><span class="unit">/month</span></div>
+            <p class="p-tagline">Managed hosting with monthly updates included.</p>
             <ul class="p-features">
-              <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Hosting + SSL</li>
+              <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Hosting + SSL renewal</li>
               <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Domain renewal included while your plan is active</li>
               <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>1 hour of monthly edits</li>
               <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Security updates + uptime monitoring</li>
             </ul>
-            <button class="p-cta" data-goto="4" data-plan="HostingSmallBusiness">Subscribe</button>
+            <button class="p-cta" type="button" data-plan="HostingSmallBusiness">Subscribe</button>
           </div>
           <div class="p-card care">
             <div class="p-tier">Hosting + SEO</div>
-            <div class="p-name">E-commerce / High Traffic</div>
+            <h4 class="p-name">E-commerce / High Traffic</h4>
             <div class="p-price"><span class="amt">$150</span><span class="unit">/month</span></div>
+            <p class="p-tagline">Built for busy stores, checkout, and ongoing growth.</p>
             <ul class="p-features">
-              <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Hosting tuned for traffic + checkout</li>
+              <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Hosting tuned for traffic + checkout (SSL + security updates)</li>
               <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Domain renewal included while your plan is active</li>
-              <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Performance monitoring</li>
+              <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Uptime + performance monitoring</li>
               <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Monthly SEO reports</li>
-              <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>10 hours of monthly edits</li>
+              <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>3 hours of monthly edits</li>
             </ul>
-            <button class="p-cta" data-goto="4" data-plan="HostingEcommerce">Subscribe</button>
+            <button class="p-cta" type="button" data-plan="HostingEcommerce">Subscribe</button>
           </div>
         </div>
         <p class="swipe-hint" aria-hidden="true">Swipe to compare all plans →</p>
@@ -390,7 +419,7 @@
           <li><b>Optional.</b> Your site works fine without it.</li>
           <li><b>We set it up.</b> We connect your domain, add the email records, and create your first mailboxes. Setup is a one-time fee, quoted before we start.</li>
           <li><b>You own the account.</b> It is in your name and billed to you by Google. We never resell or mark up Google’s price.</li>
-          <li><b>Google’s price:</b> About <b>$7 per user per month</b> on an annual plan, or <b>$8.40 per user per month</b> month-to-month (Business Starter). Google sets these prices and can change them. Taxes may apply. See Google’s current pricing at workspace.google.com.</li>
+          <li><b>Google’s price:</b> About <b>$7 per user/month</b> on an annual plan, or <b>$8.40 per user/month</b> on a flexible (month-to-month) plan (Business Starter). Google sets these prices and can change them. Taxes may apply. See Google’s current pricing at <a class="inline-link" href="https://workspace.google.com/pricing" target="_blank" rel="noopener noreferrer">workspace.google.com<span class="sr-only"> (opens in a new tab)</span></a>.</li>
           <li><b>Access.</b> We ask to be added as an admin only during setup, and you can remove us anytime.</li>
           <li>Hosting plans do not include any email service. The lead-form notifications in your build go to the inbox you already use.</li>
         </ul>
@@ -433,28 +462,28 @@
         <h3>Cancellation, Handoff &amp; Ownership</h3>
         <ul class="info-list">
           <li><b>Cancel a hosting plan:</b> 30 days’ written notice. Billing continues through the notice period, and amounts billed during the notice period aren’t refunded.</li>
-          <li><b>Handoff:</b> when you cancel, we hand off your site files and point your domain wherever you want it, at no charge. Your domain is already in your name, so there is nothing to “get back.” Domain renewal, DNS, and SSL stop when your plan ends or goes unpaid, so after handoff you renew the domain with your registrar.</li>
-          <li><b>Mid-project cancellation:</b> you get a partial refund of any prepaid amount for work we haven’t yet performed. Work already completed is non-refundable.</li>
+          <li><b>Handoff:</b> When you cancel, we hand off your site files and point your domain wherever you want it, at no charge. Your domain is already in your name, so there is nothing to “get back.” Domain renewal, DNS, and SSL stop when your plan ends or goes unpaid, so after handoff you renew the domain with your registrar.</li>
+          <li><b>Mid-project cancellation:</b> You get a partial refund of any prepaid amount for work we haven’t yet performed. Work already completed is non-refundable.</li>
         </ul>
         <div class="info-cols">
           <div>
             <h4>You own:</h4>
           <ul class="info-list">
-            <li>your content (text, logo, photos you supply)</li>
-            <li>your domain name</li>
-            <li>your Google Workspace account, if you have one</li>
-            <li>your final website files and the custom project assets we created for you, once everything is paid</li>
+            <li>Your content (text, logo, and photos you supply)</li>
+            <li>Your domain name</li>
+            <li>Your Google Workspace account, if you have one</li>
+            <li>Your final website files and the custom project assets we created for you, once everything is paid</li>
           </ul>
           </div>
           <div>
             <h4>We keep:</h4>
           <ul class="info-list">
-            <li>our own reusable tools, code libraries, templates, and methods, and our pre-existing WIN materials</li>
-            <li>Third-party materials (open-source libraries, fonts, plugins, and stock images) stay under their own licenses, including Unsplash and Pexels for stock images</li>
-            <li>We may show the finished site in our portfolio unless you ask us not to in writing</li>
+            <li>Our own reusable tools, code libraries, templates, methods, and pre-existing WIN materials</li>
+            <li>The right to show the finished site in our portfolio unless you ask us not to in writing</li>
           </ul>
           </div>
         </div>
+        <p><b>Third-party materials</b> (open-source libraries, fonts, plugins, and stock images, including Unsplash and Pexels) stay under their own licenses.</p>
       </div>
 
       <div class="faq" role="group" aria-label="Good to know">
@@ -465,7 +494,7 @@
         </details>
         <details>
           <summary>When do I pay?</summary>
-          <p>Upfront through secure Stripe checkout. Pick your plan in the pricing section above and click <b>Get Started</b> (builds) or <b>Subscribe</b> (hosting plans). Build packages are a one-time payment. Hosting plans bill monthly through the same checkout. Not sure which one fits? Message us first and we’ll sort it out before you pay.</p>
+          <p>Up front through secure Stripe checkout. Pick your plan in the pricing section above and click <b>Get Started</b> (builds) or <b>Subscribe</b> (hosting plans). Build packages are a one-time payment. Hosting plans bill monthly through the same checkout. Not sure which one fits? Message us first and we’ll sort it out before you pay.</p>
         </details>
         <details>
           <summary>Do I have to host with you?</summary>
@@ -473,11 +502,11 @@
         </details>
         <details>
           <summary>Who pays for the domain?</summary>
-          <p>If you host with us, domain renewal is included in your plan while it is active, and the domain is registered in your name. Renewal, DNS, and SSL stop when your plan ends or goes unpaid. If you host yourself, you pay your registrar directly. Either way, you own the domain.</p>
+          <p>If you don’t own a domain yet, initial registration is billed at cost in your name. If you host with us, annual renewal is included in your plan while it is active. Renewal, DNS, and SSL stop when your plan ends or goes unpaid. If you host yourself, you pay your registrar directly. Either way, you own the domain.</p>
         </details>
         <details>
           <summary>Is business email included?</summary>
-          <p>No. Google Workspace is optional. We set it up (a one-time setup fee, quoted before we start), and Google bills you directly, at about $7 per user per month (annual) or $8.40 per user per month (month-to-month).</p>
+          <p>No. Google Workspace is optional. We set it up (a one-time setup fee, quoted before we start), and Google bills you directly, at about $7 per user/month (annual) or $8.40 per user/month (flexible, month-to-month).</p>
         </details>
         <details>
           <summary>Do my unused edit hours carry over?</summary>
@@ -501,7 +530,7 @@
         </details>
         <details>
           <summary>What’s not included in any package?</summary>
-          <p>Logo design or brand identity work, professional photography or stock image licensing beyond basic use, ongoing content creation or blog posts, paid ad campaign management. These are available as add-ons. Just ask.</p>
+          <p>Logo design or brand identity work, professional photography or stock image licensing beyond basic use, ongoing content creation or blog posts, and paid ad campaign management. These are available as add-ons. Just ask.</p>
         </details>
       </div>
     </div>
@@ -519,7 +548,7 @@
             <h2>Let’s Build<br>Something.</h2>
             <p>Tell us about your business and we’ll get back to you within 6 hours. No obligation, just a conversation.</p>
           </div>
-          <form class="form" id="contactForm" novalidate>
+          <form class="form" id="contactForm" action="https://formspree.io/f/xaeebgpy" method="POST" novalidate>
             <div class="field"><label for="f-name">Full Name</label><input id="f-name" name="name" type="text" autocomplete="name" required placeholder="Jane Doe"></div>
             <div class="field"><label for="f-biz">Business Name</label><input id="f-biz" name="biz" type="text" autocomplete="organization" required placeholder="Acme &amp; Co."></div>
             <div class="field"><label for="f-email">Email Address</label><input id="f-email" name="email" type="email" autocomplete="email" required placeholder="Your email address"></div>
@@ -528,21 +557,24 @@
               <label for="f-plan">Which plan interests you?</label>
               <select id="f-plan" name="plan">
                 <option>Not sure yet</option>
-                <option>Starter ($599)</option>
-                <option>Growth ($1,199)</option>
+                <option>Starter Website Build ($599)</option>
+                <option>Growth Website Build ($1,199)</option>
                 <option>Systems Build ($1,799)</option>
                 <option>“Hands-Off” Hosting ($30/mo)</option>
                 <option>Small Business Hosting ($50/mo)</option>
-                <option>E-commerce / High Traffic ($150/mo)</option>
-                <option>AI Receptionist (ask for a quote)</option>
+                <option>E-commerce / High Traffic Hosting ($150/mo)</option>
+                <option>AI Receptionist — Starter (from $129/mo)</option>
+                <option>AI Receptionist — Business (from $249/mo)</option>
+                <option>AI Receptionist — Growth (from $379/mo)</option>
+                <option>AI Receptionist — Not sure yet</option>
               </select>
             </div>
-            <div class="field full"><label for="f-msg">Tell us about your project</label><textarea id="f-msg" name="message" placeholder="What are you building? What are your goals?"></textarea></div>
+            <div class="field full"><label for="f-msg">Tell us about your project<span class="opt">(optional)</span></label><textarea id="f-msg" name="message" placeholder="What are you building? What are your goals?"></textarea></div>
             <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
             <button type="submit" class="submit">Get my free quote</button>
             <div class="form-success" id="formSuccess" role="status">
               <div class="check"><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
-              <div><b>Thanks, message received.</b>We’ll be in touch within 6 hours.</div>
+              <div><b>Thanks, message sent.</b> We’ll be in touch within 6 hours.<div class="form-reset-wrap"><button type="button" class="link-btn" id="formResetBtn">Send another message</button></div></div>
             </div>
           </form>
         </div>
@@ -557,7 +589,7 @@
             <a href="https://calendly.com/waldronhq/30min" target="_blank" rel="noopener noreferrer">Pick a time<span class="sr-only"> (opens in a new tab)</span> →</a>
           </div>
           <p class="trust">We respond to every inquiry within 6 hours. No sales pressure, just an honest conversation about your goals.</p>
-          <p class="trust pay-note">Ready to start? Choose a plan in the <button type="button" class="link-btn" data-goto="3">Pricing section</button> and click <b>Get Started</b> or <b>Subscribe</b>. Payment is made upfront through secure Stripe checkout.</p>
+          <p class="trust pay-note">Ready to start? Choose a plan in the <button type="button" class="link-btn" data-goto="3">Pricing section</button> and click <b>Get Started</b> or <b>Subscribe</b>. Payment is made up front through secure Stripe checkout.</p>
           <div class="sla"><span class="pulse" aria-hidden="true"></span>Currently replying within <b>6 hours</b></div>
         </aside>
         <div class="contact-footer">
@@ -582,9 +614,9 @@
       <button class="modal-x" type="button" data-checkout-close="1" aria-label="Close checkout">✕</button>
     </div>
     <div id="checkoutBody">
-      <div class="modal-sub muted" id="checkoutSub" role="status">Secure checkout powered by Stripe.</div>
+      <div class="modal-sub" id="checkoutSub" role="status">Secure checkout powered by Stripe.</div>
       <div id="embeddedCheckout"></div>
-      <p class="modal-terms">By paying, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Service</a>.</p>
+      <p class="modal-terms">Questions before paying? Email <a href="mailto:waldronhq@gmail.com">waldronhq@gmail.com</a> or review our <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a>.</p>
     </div>
     <div id="checkoutDone" class="checkout-done" hidden>
       <div class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
@@ -595,7 +627,7 @@
   </div>
 </div>
 
-<script src="./globe-land.js" defer></script>
-<script src="./main.js" defer></script>
+<script src="/globe-land.js" defer></script>
+<script src="/main.js" defer></script>
 </body>
 </html>
