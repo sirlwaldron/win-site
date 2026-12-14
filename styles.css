@@ -376,7 +376,7 @@ h1.hero-title{font-size:clamp(44px, 6vw, 72px);line-height:1.02;font-weight:800;
 .cred-note{margin-top:10px;font-size:13.5px;line-height:1.55}
 .process{margin:14px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:10px}
 .process li{color:var(--ink);font-size:13.5px;line-height:1.55}
-.process li b{display:inline-block;min-width:90px}
+.process li b{display:inline-block;min-width:116px;margin-right:6px}
 .industry{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
 .tag{font-size:11px;color:var(--ink);background:#fff;border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
 
@@ -471,22 +471,22 @@ h1.hero-title{font-size:clamp(44px, 6vw, 72px);line-height:1.02;font-weight:800;
 
 
 /* ================= PRICING ================= */
-  .pricing-head{max-width:720px;margin:0 auto 34px;text-align:center}
+  .pricing-head{max-width:720px;margin:0 auto 38px;text-align:center}
 .pricing-head h2{font-size:clamp(40px,4.6vw,60px);line-height:1.05;font-weight:800;letter-spacing:-.03em}
   .pricing-head p{margin-top:12px;font-size:16px;line-height:1.55}
   .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
   .p-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px 18px;display:flex;flex-direction:column;position:relative;transition:all .2s ease}
 .p-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-  .p-card.featured{border:2px solid var(--accent);box-shadow:0 30px 60px -20px rgba(30,111,255,.18), 0 2px 6px rgba(10,22,40,.06);transform:translateY(-6px)}
+  .p-card.featured{border:2px solid var(--accent);padding:21px 19px 17px;box-shadow:0 30px 60px -20px rgba(30,111,255,.18), 0 2px 6px rgba(10,22,40,.06);transform:translateY(-6px)}
   .p-card.featured:hover{transform:translateY(-8px)}
-.p-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:10px;font-weight:700;letter-spacing:.14em;padding:7px 14px;border-radius:999px;text-transform:uppercase;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.p-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--accent);color:#fff;font-size:10px;font-weight:700;letter-spacing:.14em;padding:7px 14px;border-radius:999px;text-transform:uppercase;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 
 .p-tier{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-size:11px;color:var(--accent);letter-spacing:.14em;text-transform:uppercase}
-  .p-name{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
-  .p-price{display:flex;align-items:baseline;gap:8px;margin-top:10px;padding-bottom:14px;border-bottom:1px solid var(--line-2)}
-  .p-price .amt{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:38px;font-weight:800;letter-spacing:-.035em;color:var(--navy)}
+  .p-name{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:26px;line-height:1.2;min-height:32px;font-weight:800;letter-spacing:-.02em;margin-top:4px;display:flex;align-items:flex-end}
+  .p-price{display:flex;align-items:baseline;gap:8px;margin-top:10px;min-height:58px;padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+  .p-price .amt{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:38px;line-height:1;font-weight:800;letter-spacing:-.035em;color:var(--navy)}
 .p-price .unit{font-size:13px;color:var(--muted-2)}
-  .p-tagline{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--muted);min-height:44px}
+  .p-tagline{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--muted);min-height:42px}
   .p-features{list-style:none;padding:0;margin:14px 0 16px;display:flex;flex-direction:column;gap:8px;flex:1}
   .p-features li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink);line-height:1.45}
 .p-features li svg{flex-shrink:0;margin-top:3px;color:var(--accent);width:14px;height:14px}
@@ -508,7 +508,7 @@ h1.hero-title{font-size:clamp(44px, 6vw, 72px);line-height:1.02;font-weight:800;
   /* Reusable billing term toggle (AI Receptionist & Reviews) */
   .term-toggle{
     display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
-    max-width:520px;margin:0 auto 28px;padding:6px;
+    max-width:520px;margin:0 auto 32px;padding:6px;
     background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
   }
   .term-btn{
@@ -577,8 +577,9 @@ h1.hero-title{font-size:clamp(44px, 6vw, 72px);line-height:1.02;font-weight:800;
   .care-head p{margin-top:8px;font-size:14px;line-height:1.55}
   .care-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .p-card.care{padding:18px 18px 16px;border-radius:16px}
-  .p-card.care .p-name{font-size:20px;line-height:1.2}
-  .p-card.care .p-price .amt{font-size:34px}
+  .p-card.care .p-name{font-size:19px;line-height:1.25;min-height:24px}
+  .p-card.care .p-price{min-height:50px}
+  .p-card.care .p-price .amt{font-size:34px;line-height:1}
 
   .pricing-muted{margin-top:16px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--bg-2)}
   .pricing-muted h3{font-size:14px;font-weight:800;letter-spacing:-.01em}
@@ -761,8 +762,8 @@ h1.hero-title{font-size:clamp(44px, 6vw, 72px);line-height:1.02;font-weight:800;
   }
   .page .pricing-grid.pricing-grid-2 > .p-card{flex:none;width:auto;scroll-snap-align:none}
   .page .p-tier{display:none}
-  .page .p-name{margin-top:0;font-size:24px}
-  .page .p-price{margin-top:8px;padding-bottom:12px}
+  .page .p-name{margin-top:0;font-size:24px;min-height:0}
+  .page .p-price{margin-top:8px;min-height:0;padding-bottom:12px}
   .page .p-tagline{min-height:0;font-size:13px}
   .page .p-features{gap:7px;margin:12px 0 14px}
   .page .p-features li{font-size:12.5px;line-height:1.4}
@@ -807,6 +808,7 @@ h1.hero-title{font-size:clamp(44px, 6vw, 72px);line-height:1.02;font-weight:800;
   .page .pricing-grid > .p-card,
   .page .care-grid > .p-card{flex:none;width:auto;scroll-snap-align:none}
   .page .p-card.featured{margin-top:6px}
+  .process li b{min-width:0}
   .call-log li{max-width:94%}
   .call-card{padding:18px}
 }
@@ -1007,9 +1009,9 @@ h3.t-label{font-weight:400;line-height:inherit;letter-spacing:.14em}
 .s-card-featured h3{font-size:24px}
 @media (min-width:981px){ .page.active .s-card-featured{transform:translate3d(0,-8px,0)} .page.active .s-card-featured:hover{transform:translate3d(0,-12px,0)} }
 .p-card.featured{background:linear-gradient(180deg, rgba(30,111,255,.06), #fff 40%)}
-.p-card.featured .p-price .amt{font-size:46px}
-.p-card.featured .p-name{font-size:30px}
-.p-card:not(.featured):not(.care) .p-price .amt{font-size:34px}
+.p-card.featured .p-price .amt{font-size:42px}
+.p-card.featured .p-name{font-size:28px;line-height:1.15}
+.p-card:not(.featured):not(.care) .p-price .amt{font-size:36px}
 @media (min-width:981px){ .page.active .pricing-grid .p-card.featured{transform:translate3d(0,-6px,0)} .page.active .pricing-grid .p-card.featured:hover{transform:translate3d(0,-9px,0)} }
 
 /* ---- Header CTA is a filled primary button ---- */

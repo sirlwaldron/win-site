@@ -3,9 +3,9 @@
   const STRIPE_PUBLISHABLE_KEY = 'pk_live_51TRFGw2KV2wDniiLUGyRNOGh4WgTJS7Rm0oJSZnJJXmpS96esQNoxfDkdcIyUPPR4GVlFWLq74rJpwCuOwXAacCT00t3lXrUtk';
   const CONTACT_EMAIL_TO = 'waldronhq@gmail.com';
   const PLAN_NAMES = {
-    AIStarter: 'AI Receptionist — Starter',
-    AIBusiness: 'AI Receptionist — Business',
-    AIGrowth: 'AI Receptionist — Growth',
+    AIStarter: 'AI Receptionist: Starter',
+    AIBusiness: 'AI Receptionist: Business',
+    AIGrowth: 'AI Receptionist: Growth',
   };
 
   const checkoutModal = document.getElementById('checkoutModal');

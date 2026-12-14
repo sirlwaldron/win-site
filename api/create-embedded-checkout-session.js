@@ -16,8 +16,8 @@ const SETUP_FEES = {
       currency: 'usd',
       unit_amount: 29900,
       product_data: {
-        name: 'AI Receptionist — One-Time Setup',
-        description: 'Discovery call, script writing, receptionist build & testing, and call-forwarding setup (month-to-month option; waived with 3+ month commitment).',
+        name: 'AI Receptionist: One-Time Setup',
+        description: 'Discovery call, script writing, receptionist build and testing, and call-forwarding setup (month-to-month option; waived with 3+ month commitment).',
       },
     },
   },
@@ -28,8 +28,8 @@ const SETUP_FEES = {
       currency: 'usd',
       unit_amount: 14900,
       product_data: {
-        name: 'Follow-Up & Reviews — One-Time Setup',
-        description: 'Discovery, SMS/email follow-up sequences, missed-call text-back, and Google review link automation setup (month-to-month option; waived with 3+ month commitment).',
+        name: 'Reviews & Follow-Up: One-Time Setup',
+        description: 'Discovery, SMS and email follow-up sequences, missed-call text-back, and Google review link automation setup (month-to-month option; waived with 3+ month commitment).',
       },
     },
   },
@@ -37,9 +37,45 @@ const SETUP_FEES = {
 
 const PLANS = {
   // Website Builds & Hosting
-  Starter: { env: 'STRIPE_PRICE_BUILD_STARTER_ONETIME', returnHash: '#websites' },
-  Growth: { env: 'STRIPE_PRICE_BUILD_GROWTH_ONETIME', returnHash: '#websites' },
-  BackendGrowth: { env: 'STRIPE_PRICE_BACKEND_GROWTH_ONETIME', returnHash: '#websites' },
+  Starter: {
+    env: 'STRIPE_PRICE_BUILD_STARTER_ONETIME',
+    returnHash: '#websites',
+    subscription: false,
+    fallbackPriceData: {
+      currency: 'usd',
+      unit_amount: 59900,
+      product_data: {
+        name: 'Starter Website Build',
+        description: 'Custom website build up to 4 pages, mobile responsive design, 1 lead form, DNS + SSL setup, basic on-page SEO, 1 revision round, and 30 days of bug fixes.',
+      },
+    },
+  },
+  Growth: {
+    env: 'STRIPE_PRICE_BUILD_GROWTH_ONETIME',
+    returnHash: '#websites',
+    subscription: false,
+    fallbackPriceData: {
+      currency: 'usd',
+      unit_amount: 119900,
+      product_data: {
+        name: 'Growth Website Build',
+        description: 'Everything in Starter plus up to 6 pages, 2 lead forms, keyword targeting, basic schema, Analytics + Search Console setup, speed optimization, 2 revision rounds, and 60 days of bug fixes.',
+      },
+    },
+  },
+  BackendGrowth: {
+    env: 'STRIPE_PRICE_BACKEND_GROWTH_ONETIME',
+    returnHash: '#websites',
+    subscription: false,
+    fallbackPriceData: {
+      currency: 'usd',
+      unit_amount: 179900,
+      product_data: {
+        name: 'Systems Build',
+        description: 'Everything in Growth plus Stripe embedded checkout, billing portal link by email, up to 3 webhook events with failure logging, up to 2 integrations, deploy + env setup, and end-to-end checkout testing.',
+      },
+    },
+  },
   HostingHandsOff: {
     env: 'STRIPE_PRICE_HOSTING_HANDSOFF_MONTHLY',
     fallbackPriceId: 'price_1TUqlB2KV2wDniiLT5X8j83D',
@@ -67,8 +103,8 @@ const PLANS = {
       unit_amount: 12900,
       recurring: { interval: 'month' },
       product_data: {
-        name: 'AI Receptionist — Starter',
-        description: '24/7 AI call answering, FAQs, message & lead summaries by text and email, urgent-call transfer, 1 business number, 250 call minutes/month included ($0.40/min overage).',
+        name: 'AI Receptionist: Starter',
+        description: '24/7 AI call answering, FAQs, message and lead summaries by text and email, urgent-call transfer, 1 business number, 250 call minutes/month included ($0.40/min overage).',
       },
     },
   },
@@ -82,8 +118,8 @@ const PLANS = {
       unit_amount: 24900,
       recurring: { interval: 'month' },
       product_data: {
-        name: 'AI Receptionist — Business',
-        description: 'Everything in Starter plus Google Calendar/Calendly booking, structured lead capture, optional call recordings & transcripts, script adjustments, 750 call minutes/month included ($0.40/min overage).',
+        name: 'AI Receptionist: Business',
+        description: 'Everything in Starter plus Google Calendar/Calendly booking, structured lead capture, optional call recordings and transcripts, script adjustments, 750 call minutes/month included ($0.40/min overage).',
       },
     },
   },
@@ -97,13 +133,13 @@ const PLANS = {
       unit_amount: 37900,
       recurring: { interval: 'month' },
       product_data: {
-        name: 'AI Receptionist — Growth',
-        description: 'Everything in Business plus up to 3 numbers or locations, custom routing & call-flow setup, 2,000 call minutes/month included ($0.40/min overage).',
+        name: 'AI Receptionist: Growth',
+        description: 'Everything in Business plus up to 3 numbers or locations, custom routing and call-flow setup, 2,000 call minutes/month included ($0.40/min overage).',
       },
     },
   },
 
-  // Business Profile & Local SEO (halved intro pricing)
+  // Business Profile & Local SEO
   GBPTuneup: {
     env: 'STRIPE_PRICE_GBP_TUNEUP_ONETIME',
     returnHash: '#business-profile',
@@ -112,7 +148,7 @@ const PLANS = {
       currency: 'usd',
       unit_amount: 19900,
       product_data: {
-        name: 'Business Profile — One-Time Tune-Up',
+        name: 'Business Profile: Profile Tune-Up',
         description: 'Full Google Business Profile overhaul: categories, service descriptions, photo optimization, NAP citation audit, and local SEO schema setup.',
       },
     },
@@ -126,8 +162,8 @@ const PLANS = {
       unit_amount: 9900,
       recurring: { interval: 'month' },
       product_data: {
-        name: 'Business Profile — Local SEO Monthly',
-        description: 'Ongoing Google Business Profile management, local citation upkeep, monthly Google Maps posts, Q&A updates, and monthly local ranking reports.',
+        name: 'Business Profile: Local SEO Monthly',
+        description: 'Full GBP Tune-Up included in month 1, ongoing Google Business Profile posts, local citation upkeep, keyword recommendations, and monthly Maps ranking reports.',
       },
     },
   },
@@ -140,13 +176,13 @@ const PLANS = {
       unit_amount: 14900,
       recurring: { interval: 'month' },
       product_data: {
-        name: 'Business Profile — Multi-Location & Priority',
-        description: 'Everything in Local SEO Monthly for up to 3 locations, priority listing updates, competitor Maps tracking, and monthly growth reviews.',
+        name: 'Business Profile: Multi-Location',
+        description: 'Everything in Local SEO Monthly for up to 3 locations, priority listing updates, competitor Maps tracking, and monthly multi-location reports.',
       },
     },
   },
 
-  // Automated Follow-Up & Google Reviews (halved intro pricing)
+  // Automated Reviews & Follow-Up
   ReviewsStarter: {
     env: 'STRIPE_PRICE_REVIEWS_STARTER_MONTHLY',
     returnHash: '#reviews',
@@ -157,8 +193,8 @@ const PLANS = {
       unit_amount: 4900,
       recurring: { interval: 'month' },
       product_data: {
-        name: 'Follow-Up & Reviews — Starter',
-        description: 'Instant SMS/email inquiry acknowledgement plus automated 1-tap Google review requests sent after completed jobs.',
+        name: 'Reviews & Follow-Up: Starter',
+        description: 'Instant SMS and email inquiry replies plus automated 1-tap Google review requests sent after completed jobs.',
       },
     },
   },
@@ -172,13 +208,13 @@ const PLANS = {
       unit_amount: 7500,
       recurring: { interval: 'month' },
       product_data: {
-        name: 'Follow-Up & Reviews — Pro Engine',
+        name: 'Reviews & Follow-Up: Pro Engine',
         description: 'Everything in Starter plus missed-call text-back, multi-step quote follow-up sequences, review reply templates, and monthly conversion summary.',
       },
     },
   },
 
-  // Workflow & CRM Automation (halved intro pricing)
+  // Workflow & CRM Automation
   CrmStarter: {
     env: 'STRIPE_PRICE_CRM_STARTER_ONETIME',
     returnHash: '#crm',
@@ -187,8 +223,8 @@ const PLANS = {
       currency: 'usd',
       unit_amount: 24900,
       product_data: {
-        name: 'CRM Automation — Starter Pack',
-        description: 'Up to 2 connected automations: route website & phone leads straight into your CRM or Google Sheets with instant SMS/email alerts.',
+        name: 'CRM Automation: Starter Pack',
+        description: 'Up to 2 connected automations: route website and phone leads straight into your CRM or Google Sheets with instant SMS, Slack, or email alerts.',
       },
     },
   },
@@ -200,7 +236,7 @@ const PLANS = {
       currency: 'usd',
       unit_amount: 49900,
       product_data: {
-        name: 'CRM Automation — Full Ops Pack',
+        name: 'CRM Automation: Full Ops Pack',
         description: 'Up to 5 connected workflows across your forms, CRM (HubSpot, Jobber, Pipedrive, etc.), calendar reminders, quote follow-ups, and invoice triggers.',
       },
     },
@@ -213,8 +249,8 @@ const PLANS = {
       currency: 'usd',
       unit_amount: 74900,
       product_data: {
-        name: 'CRM Automation — Custom Suite',
-        description: 'Up to 10 custom multi-step automations, webhooks, and API integrations with failure logging, end-to-end testing, and team walkthrough.',
+        name: 'CRM Automation: Custom Suite',
+        description: 'Up to 10 custom multi-step automations, webhooks, and API integrations with failure logging, end-to-end testing, and a recorded team walkthrough.',
       },
     },
   },
@@ -227,8 +263,8 @@ const PLANS = {
       unit_amount: 9900,
       recurring: { interval: 'month' },
       product_data: {
-        name: 'CRM Automation — Monitoring & Retainer',
-        description: 'Ongoing workflow monitoring, webhook/API error fixes, and up to 2 hours/month of automation updates as your tools evolve.',
+        name: 'CRM Automation: Monitoring & Retainer',
+        description: 'Ongoing workflow monitoring, webhook and API error fixes, and up to 2 hours/month of automation updates as your tools evolve.',
       },
     },
   },

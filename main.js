@@ -13,18 +13,18 @@ const PLAN_NAMES = {
   HostingHandsOff: 'Hands-Off Hosting',
   HostingSmallBusiness: 'Small Business Hosting',
   HostingEcommerce: 'E-commerce / High Traffic Hosting',
-  AIStarter: 'AI Receptionist — Starter',
-  AIBusiness: 'AI Receptionist — Business',
-  AIGrowth: 'AI Receptionist — Growth',
-  GBPTuneup: 'Business Profile — Tune-Up',
-  GBPMonthly: 'Business Profile — Local SEO Monthly',
-  GBPMulti: 'Business Profile — Multi-Location',
-  ReviewsStarter: 'Reviews & Follow-Up — Starter',
-  ReviewsPro: 'Reviews & Follow-Up — Pro Engine',
-  CrmStarter: 'CRM Automation — Starter Pack',
-  CrmGrowth: 'CRM Automation — Full Ops Pack',
-  CrmCustom: 'CRM Automation — Custom Suite',
-  CrmRetainer: 'CRM Automation — Monitoring & Retainer',
+  AIStarter: 'AI Receptionist: Starter',
+  AIBusiness: 'AI Receptionist: Business',
+  AIGrowth: 'AI Receptionist: Growth',
+  GBPTuneup: 'Business Profile: Profile Tune-Up',
+  GBPMonthly: 'Business Profile: Local SEO Monthly',
+  GBPMulti: 'Business Profile: Multi-Location',
+  ReviewsStarter: 'Reviews & Follow-Up: Starter',
+  ReviewsPro: 'Reviews & Follow-Up: Pro Engine',
+  CrmStarter: 'CRM Automation: Starter Pack',
+  CrmGrowth: 'CRM Automation: Full Ops Pack',
+  CrmCustom: 'CRM Automation: Custom Suite',
+  CrmRetainer: 'CRM Automation: Monitoring & Retainer',
 };
 
 const appEl = document.getElementById('app');
@@ -382,13 +382,13 @@ document.addEventListener('focusin', e => {
   const q = new URLSearchParams(location.search);
   const topic = q.get('topic');
   const TOPIC_MAP = {
-    'ai': /^AI Receptionist — Not sure/,
-    'ai-starter': /^AI Receptionist — Starter/,
-    'ai-business': /^AI Receptionist — Business/,
-    'ai-growth': /^AI Receptionist — Growth/,
-    'gbp': /^Business Profile — Local SEO/,
-    'reviews': /^Reviews & Follow-Up — Pro/,
-    'crm': /^CRM Automation — Full Ops/,
+    'ai': /^AI Receptionist: Not sure/,
+    'ai-starter': /^AI Receptionist: Starter/,
+    'ai-business': /^AI Receptionist: Business/,
+    'ai-growth': /^AI Receptionist: Growth/,
+    'gbp': /^Business Profile: Local SEO/,
+    'reviews': /^Reviews & Follow-Up: Pro/,
+    'crm': /^CRM Automation: Full Ops/,
   };
   if (topic && TOPIC_MAP[topic]) {
     const sel = document.getElementById('f-plan');
@@ -836,7 +836,7 @@ contactForm.addEventListener('submit', async (e) => {
   let cosY = 1, sinY = 0, cosT = Math.cos(TILT), sinT = Math.sin(TILT);
   function setCamera(){ cosY = Math.cos(yaw); sinY = Math.sin(yaw); }
 
-  // Active flying arcs (3D path points precomputed once per arc spawn — zero slerp per frame)
+  // Active flying arcs (3D path points precomputed once per arc spawn, zero slerp per frame)
   const ARC_STEPS = 32;
   const hub = {n:'Cleveland', lat:41.4, lon:-81.8, u: latLonToUnit(41.4, -81.8)};
   const partners = cities;
